@@ -1,1204 +1,576 @@
-Financial Tracker 1.0
-Conceptual Design: Decision CD-001
+# Financial Tracker 1.0
 
-Primary Purpose: Understanding our financial position.
+## Conceptual Design Specification
 
-CD-001: Application Mission
+**Status:** Working specification, initial structured review completed  
+**Scope:** Approved decisions CD-001 through CD-019 and review resolutions FIN-001 through FIN-006  
+**Purpose:** Authoritative conceptual reference for subsequent scenario validation and detailed design.
 
-Financial Tracker 1.0 is a personal financial management application designed to provide a comprehensive, accurate, and understandable picture of an individual's financial position.
+> **Mission:** Understand our financial position. Financial records are collected to support financial understanding, not recordkeeping for its own sake.
 
-It accomplishes this by consolidating financial information, monitoring income and expenditures, evaluating budget performance, tracking assets and liabilities, and measuring changes in net worth over time.
+### Document conventions
 
-Guiding Principle
+- **Established** means the decision has been approved.
+- **Deferred** means intentionally outside the initial release, although future expansion should remain possible.
+- **Open** means a scenario or detailed business rule still needs validation.
+- **BR** identifiers designate business rules; **UX** identifiers designate user-experience principles.
+- Illustrative amounts and dates are examples, not actual household financial records.
 
-Financial information is collected and maintained to support understanding, not simply for recordkeeping.
+## Decision register
 
-This distinction will influence virtually every aspect of our design.
+| ID | Decision | Status |
+|---|---|---|
+| CD-001 | Financial understanding as the primary purpose | Established |
+| CD-002 | Flexible financial ownership | Established |
+| CD-003 | Historical financial tracking | Established |
+| CD-004 | File imports and manual entry; future connections and bill pay | Established |
+| CD-005 | Annual budgets with monthly allocations | Established |
+| CD-006 | Individual holdings and asset allocation | Established |
+| CD-007 | Dashboard with historical analysis | Established |
+| CD-008 | Local Windows application with separated business logic | Established |
+| CD-009 | Flexible financial account organization | Established |
+| CD-010 | Linked transactions with split categorization | Established |
+| CD-011 | Default categories with full customization | Established |
+| CD-012 | Transaction reconciliation | Established |
+| CD-013 | Manual valuations; future import and automation | Established, revised |
+| CD-014 | Versioned annual budgets | Established |
+| CD-015 | No annual budget carryforward | Established |
+| CD-016 | Controlled editing with change history | Established, restored |
+| CD-017 | Manual backup and restore | Established |
+| CD-018 | Dashboard-centered navigation | Established |
+| CD-019 | Windows account security | Established |
 
-For example:
+## 1. Foundational conceptual decisions
 
-We don't track transactions merely to maintain a transaction register. We track them to understand spending and cash flow.
-We don't establish budgets simply to record spending limits. We establish them to evaluate financial performance.
-We don't track investments merely to maintain an inventory. We track them to understand asset allocation and financial position.
-We don't calculate net worth simply to produce a number. We calculate it to understand how our financial position changes over time.
+### CD-001: Application mission
 
-Conceptual Design: Decision CD-002
-Financial Ownership Model
+**Decision:** Financial Tracker is a personal financial management application designed to provide a comprehensive, accurate, understandable view of household financial position.
 
-Decision: Flexible Financial Ownership (Option C)
+It consolidates financial information, monitors income and expenses, evaluates budgets, tracks assets and liabilities, and measures net worth over time.
 
-Financial Tracker will support multiple ownership arrangements while providing a consolidated view of the household's financial position.
+**Guiding principle:** Recordkeeping serves financial understanding. Transactions explain spending and cash flow; budgets evaluate plans; investments explain allocation; net worth shows changes in financial position.
 
-Conceptual Requirements
-Individual Ownership: Financial accounts and assets may belong to a specific individual.
-Joint Ownership: Financial accounts and assets may be jointly owned.
-Household Consolidation: All designated financial holdings can be combined to calculate household net worth.
-Ownership-Based Reporting: Financial information can be examined by individual owner or for the entire household.
-Ownership Independence: Ownership does not determine how transactions are categorized or how budgets operate.
-An Important Distinction
+### CD-002: Flexible financial ownership
 
-We should separate three concepts:
+**Decision:** Support individually and jointly owned accounts, assets, and liabilities, together with consolidated household reporting.
 
-Ownership: Who legally or financially owns an asset or liability?
-Account Management: Who manages or uses the account?
-Reporting: Whose financial information should be included in a particular report?
+**Requirements**
+- Associate financial records with individual or joint ownership.
+- Provide owner-specific and household-wide reporting.
+- Distinguish **ownership**, **account management**, and **report inclusion**.
+- Do not let ownership determine transaction categorization or budgeting rules.
+- Count jointly owned assets only once in consolidated household net worth.
 
-These are not necessarily the same.
+**Guiding principle:** Ownership is recorded consistently and reused throughout the application.
 
-For example, a jointly owned checking account might be managed primarily by one person but included in household reporting.
+### CD-003: Historical financial tracking
 
-Design Principle: Ownership should be recorded once and used consistently throughout the application.
+**Decision:** Preserve useful financial history without requiring complete records for all past periods.
 
-We should also ensure that jointly owned assets aren't counted twice when calculating household net worth.
+**Requirements**
+- Preserve transactions, spending categories, historical balances, asset valuations, and liabilities.
+- Retain records after accounts become inactive or closed.
+- Maintain continuity of an underlying mortgage obligation when only its servicer changes.
+- Permit accounts or assets to begin tracking from a known opening date or value.
+- Mark historical reports as **complete**, **partial**, or **estimated** as appropriate.
 
-Conceptual Design: Decision CD-003
-Historical Financial Tracking
+**Guiding principle:** Never present incomplete history as though it were fully accurate.
 
-Decision: Option B, Historical Financial Tracking
+### CD-004: Financial data acquisition and integration
 
-Financial Tracker will maintain historical financial information sufficient to evaluate changes in income, expenditures, budgets, assets, liabilities, and net worth over time.
+**Decision:** Initially use file-based transaction imports and manual entry; defer automated financial connections and electronic bill payment.
 
-However, the application will not require complete historical records before an account or asset can be tracked.
+**Initial capabilities**
+- Import CSV transactions from varying institution formats.
+- Preview and review imports before acceptance.
+- Flag potential duplicates without silently rejecting legitimate transactions.
+- Categorize imports and preserve their provenance.
+- Manually enter transactions, balances, valuations, and corrections.
+- Apply identical financial rules to manually entered and imported data.
 
-Conceptual Requirements
+**Deferred capabilities**
+- Institution connections for transactions, balances, and holdings.
+- Periodic synchronization.
+- Electronic bill scheduling, initiation, status, and reconciliation.
 
-1. Historical transactions
+**Guiding principle:** Source of data must not change its financial interpretation.
 
-Preserve imported financial transactions.
-Support comparisons across months and years.
-Maintain historical spending by category.
-Retain transactions even when an account becomes inactive.
+### CD-005: Annual budgeting with monthly allocations
 
-2. Historical asset valuations
+**Decision:** Annual category budgets are authoritative, with twelve monthly allocations that may be customized.
 
-Track changes in investment values.
-Record periodic property valuations.
-Preserve historical asset values when available.
-Support net worth comparisons over time.
+**Requirements**
+- Distribute an annual amount evenly by default; permit seasonal monthly overrides.
+- Require monthly allocations to sum to the annual amount.
+- Calculate parent-category budgets from child-category budgets.
+- Calculate actuals from eligible categorized transactions regardless of source.
+- Exclude transfers and credit card payments from additional expense totals.
+- Preserve historical budgets and actuals.
+- Distinguish exceeding a monthly allocation from exceeding the annual budget.
 
-3. Historical liabilities
+**Example:** A $6,000 annual property-tax budget might allocate $3,000 in March and $3,000 in September, with $0 in other months.
 
-Your mortgage is a perfect example.
+### CD-006: Investment and asset tracking
 
-The mortgage changed hands in 2024, presumably involving a change in loan servicer.
+**Decision:** Track individual holdings and asset allocation, without initially implementing comprehensive portfolio accounting.
 
-We should distinguish between:
+**Supported concepts**
+- Financial accounts: checking, savings, brokerage, 401(k), IRA, and other investment accounts.
+- Holdings: stocks, funds, ETFs, bonds, Treasuries, cash, and other instruments.
+- Physical assets: real estate, precious metals, and other valuable property.
+- Holding attributes: identity, account, quantity, unit value, total value, asset class, valuation date, and ownership.
+- Distinguish market-valued, periodically valued, and cash assets.
 
-The underlying mortgage obligation.
-The financial institution servicing the mortgage.
-The outstanding mortgage balance.
+**Net worth integrity:** Count holdings and uninvested cash, not both those components and a duplicate account-level total.
 
-If the loan was simply transferred to another servicer, it remains the same financial obligation.
+**Deferred:** Trade history, cost basis, tax lots, gains, income analytics, and investment performance accounting.
 
-Financial Tracker should be able to preserve that continuity without treating the servicing change as a new debt.
+### CD-007: Financial dashboard and historical analysis
 
-We can establish the available mortgage balance at a particular starting date and track changes from that point forward.
+**Decision:** Provide a consolidated dashboard with historical analysis and drill-down.
 
-4. Incomplete historical information
+**Dashboard measures**
+- Net worth, assets, liabilities, and cash position.
+- Asset allocation and investment totals.
+- Annual budget performance.
+- Income and expense summaries.
 
-This is especially important.
+**Historical reporting**
+- Net worth and account-balance trends.
+- Asset allocation changes.
+- Monthly and annual income and spending comparisons.
+- Budget and liability history.
+- Clearly distinguish complete, partial, and estimated information.
 
-Suppose we have:
+**Drill-down examples**
+- Net Worth → Assets → Investments → Brokerage → Holdings.
+- Annual Expenses → Housing → Property Taxes → Transactions.
 
-Complete checking transactions beginning in 2023.
-Mortgage balances beginning in 2024.
-Brokerage information beginning in 2025.
-Property valuations beginning in 2026.
+**Deferred:** Forecasts, retirement modeling, goals, and scenario analysis.
 
-We should not pretend that we have complete household net worth information for 2023.
+### CD-008: Deployment and architectural separation
 
-Instead, the application should distinguish between:
+**Decision:** Initially deliver a local Windows desktop application, with a clear separation of presentation, business logic, and persistence.
 
-Complete: All required information is available.
-Partial: Some financial information is missing.
-Estimated: Some values are based on estimates.
+**Requirements**
+- Work offline without a web server or cloud hosting.
+- Store financial information locally and support backup, restore, and export.
+- Keep financial calculations, reconciliation, import rules, transfer logic, and budget calculations outside UI code.
+- Keep business services independent of Windows-specific UI technology.
+- Allow future migration to a self-hosted web interface without intending to rewrite the financial engine.
 
-A historical net worth report should clearly identify periods where the information is incomplete.
+**Constraint:** Web migration may require a new interface and additional security; reuse is an architectural objective, not a guarantee.
 
-Guiding Principle: Financial Tracker must never create an illusion of accuracy when the underlying information is incomplete.
+### CD-009: Flexible financial account organization
 
-Conceptual Design: Decision CD-004
-Financial Data Acquisition and Integration
+**Decision:** Accounts have independent identities and may be grouped by institution, type, ownership, purpose, or custom grouping.
+
+**Requirements**
+- Preserve account identity across institutional or servicing changes where the underlying obligation remains the same.
+- Retain historical institution associations.
+- Support active, inactive, and closed account states.
+- Retain closed-account history while ordinarily hiding closed accounts from current summaries.
+- Support multiple accounts at one institution and multiple owners.
+
+**Business rules**
+- **BR-009-01:** Each account has a unique identity.
+- **BR-009-02:** Account identity is independent of current institution.
+- **BR-009-03:** Ownership follows CD-002.
+- **BR-009-04:** Closure does not delete history.
+- **BR-009-05:** Accounts are not double-counted in net worth.
 
-Decision: File-Based Imports with Manual Entry and Future Automation
+**Deferred:** Multi-currency handling and automated institution connections.
 
-Financial Tracker will initially acquire financial information through file imports and manual entry.
+### CD-010: Linked transactions with split categorization
 
-The conceptual design will accommodate future automated financial institution connections and electronic bill payment.
+**Decision:** Use account-level transactions linked when they represent the same event, without a full double-entry general ledger.
+
+**Requirements**
+- Every transaction belongs to an account and retains its date, amount, and categorization.
+- Link both sides of transfers and credit card payments.
+- Permit expense splits across categories; split amounts must equal the transaction amount.
+- Splitting changes budget classification, not the account-balance impact.
+- Distinguish income, expense, transfer, credit card payment, investment activity, and adjustments.
+
+**Business rules**
+- **BR-010-01:** Every transaction belongs to an account.
+- **BR-010-02:** Internal transfers are not income or expenses.
+- **BR-010-03:** Credit card payments do not duplicate purchase expenses.
+- **BR-010-04:** Splits reconcile to their original transaction.
+- **BR-010-05:** Import and manual entry obey the same rules.
+- **BR-010-06:** Linked events do not require full double-entry bookkeeping.
+- **BR-010-07:** Closed accounts retain historical transactions.
+
+**Out of scope:** General ledger, accounts payable/receivable, payroll, invoicing, and business financial statements. Future personal bill pay is distinct from business accounting.
+
+### CD-011: Default categories with full customization
+
+**Decision:** Supply a useful default income/expense hierarchy and permit users to customize it fully.
 
-1. Initial Capabilities
+**Requirements**
+- Create, rename, move, deactivate, and reactivate categories and subcategories.
+- Preserve stable category identities and historical transaction associations.
+- Use category hierarchy for budget rollups and drill-down.
+- Allow categories that are not budgeted.
+- Distinguish income, expenses, and non-budget financial activity.
+
+**Business rules**
+- **BR-011-01:** Category identity is persistent.
+- **BR-011-02:** Names and hierarchy can change.
+- **BR-011-03:** Deactivation preserves history.
+- **BR-011-04:** Categorization is independent of entry source.
+- **BR-011-05:** Hierarchy supports budget aggregation.
+- **BR-011-06:** Income, expenses, and non-budget activity are distinguished.
+
+**Historical hierarchy rule:** See FIN-006.
+
+### CD-012: Account reconciliation
 
-File-Based Imports
+**Decision:** Support manual transaction reconciliation against financial institution statements; defer automated reconciliation.
+
+**Requirements**
+- Select account, statement period, and statement ending balance.
+- Mark transactions **uncleared**, **cleared**, or **reconciled**.
+- Compare cleared activity with statement balances and expose discrepancies.
+- Preserve completed statement details and associated transactions.
+- Warn and record changes to reconciled transactions.
+- Include eligible expenses in budgets regardless of clearance status.
+
+**Business rules**
+- **BR-012-01:** Reconciliation belongs to an account.
+- **BR-012-02:** Completed statement and transaction associations are preserved.
+- **BR-012-03:** Reconciled transactions cannot be silently altered or deleted.
+- **BR-012-04:** Corrections to reconciled items are recorded.
+- **BR-012-05:** Discrepancies remain visible.
+- **BR-012-06:** Clearance status does not control budget inclusion.
+
+**Initial focus:** Checking, savings, and credit cards; investment and mortgage reconciliation may differ.
+
+### CD-013: Manual asset valuations, future automation
+
+**Decision:** **Revised to Option A.** Initial valuations are manual; imports and automated market prices are deferred.
+
+**Requirements**
+- Enter asset values or unit prices manually.
+- Record effective date, source, and valuation history.
+- Flag missing or stale valuations.
+- Calculate precious-metal values from quantity and manually entered unit price.
+- Use account balances for cash assets and manually estimated market values for property.
+
+| Asset | Initial valuation method |
+|---|---|
+| Checking and savings | Recorded account balances |
+| Stocks, ETFs, funds | Manually entered unit prices or values |
+| Bonds and Treasuries | Manually entered prices or values |
+| Precious metals | Quantity × manually entered unit price |
+| Real estate and other property | Manually entered estimated value |
+
+**Business rules**
+- **BR-013-01:** Valuation identifies an asset or holding.
+- **BR-013-02:** Valuation has an effective date.
+- **BR-013-03:** Valuation has a source.
+- **BR-013-04:** Historical valuations are preserved.
+- **BR-013-05:** Missing or stale values are identifiable.
+- **BR-013-06:** Valuations cannot double-count assets.
+- **BR-013-07:** Future automated values obey the same calculation rules.
+
+**Deferred:** Imported valuations, market data feeds, and scheduled updates. Historical selection is governed by FIN-002.
+
+### CD-014: Versioned annual budgets
+
+**Decision:** Preserve the original annual budget and each subsequent revision.
+
+**Requirements**
+- Each year begins with an original annual budget and twelve monthly allocations.
+- Each revision creates an identifiable version with an effective date.
+- Revisions can change annual amounts, monthly allocations, or both.
+- Compare actual spending against original and current revised budgets.
+- Preserve earlier versions and category rollups.
+
+**Business rules**
+- **BR-014-01:** Preserve original budgets.
+- **BR-014-02:** Revisions create identifiable versions.
+- **BR-014-03:** Prior versions remain reportable.
+- **BR-014-04:** Monthly allocations sum to each version's annual total.
+- **BR-014-05:** Parent budgets sum their children.
+- **BR-014-06:** Actuals are independent of budget versions.
+- **BR-014-07:** Reports identify the version used.
+- **BR-014-08:** Historical comparisons do not silently replace original budgets.
+
+**Example:** An original $6,000 maintenance budget revised to $8,000 and then $8,500 can be compared with $8,200 actual spending: $2,200 over original and $300 under latest revision.
+
+**Carryforward:** Resolved by **CD-015: No automatic carryforward**.
+
+### CD-015: No annual budget carryforward
+
+**Decision:** Annual budgets are independent; no automatic carryforward of unused amounts or overruns.
+
+**Requirements**
+- Unused budget authority expires at year-end.
+- Budget overruns do not reduce next year's budget.
+- Users may consider previous results when setting the next year's amounts.
+- Historical budget performance remains reportable.
+
+**Business rules**
+- **BR-015-01:** Allocations apply to their designated year.
+- **BR-015-02:** Unused allocations do not carry forward.
+- **BR-015-03:** Deficits do not carry forward.
+- **BR-015-04:** Each year is budgeted independently.
+- **BR-015-05:** Prior-year results remain available.
+
+**Distinction:** Unused budget authorization is not money held in a bank account.
+
+### CD-016: Controlled editing with change history
+
+**Decision:** Users may correct financial records, but significant changes are traceable and reconciled items receive additional protection.
+
+**Requirements**
+- Permit transaction edits and corrections without duplicating financial activity.
+- Record significant changes to amount, date, category, account, links, and deletion state.
+- Preserve previous and new values, change timestamp, and reason when applicable.
+- Warn before modifying reconciled records and identify affected reconciliations.
+- Flag potential duplicate imports for review rather than automatically rejecting legitimate same-day, same-amount items.
+- Ordinarily exclude deleted records from active calculations while retaining recoverable history when practical.
+
+**Business rules**
+- **BR-016-01:** Significant changes are traceable.
+- **BR-016-02:** Prior audited values are preserved.
+- **BR-016-03:** Reconciled transactions receive additional protection.
+- **BR-016-04:** Corrections update all affected reports consistently.
+- **BR-016-05:** Potential duplicates require review, not silent rejection.
+- **BR-016-06:** Matching dates and amounts alone do not prove duplication.
+- **BR-016-07:** Deleted records remain recoverable when practical.
+- **BR-016-08:** Integrity rules apply to all entry sources.
+
+### CD-017: Manual backup and restore
+
+**Decision:** Initial release supports user-initiated backup, restore, and independent export. Automatic backups are deferred.
+
+**Requirements**
+- Allow a user-selected backup destination.
+- Back up all information necessary to restore financial records.
+- Confirm backup success or failure.
+- Validate backups before restore; warn before replacing existing data.
+- Prevent partial restore failures from corrupting current data.
+- Export records in documented, accessible formats independently of backups.
+
+**Business rules**
+- **BR-017-01:** Backups are complete for restoration.
+- **BR-017-02:** Backup operations are consistent.
+- **BR-017-03:** Restore validates integrity first.
+- **BR-017-04:** Failed restores do not corrupt existing records.
+- **BR-017-05:** Replacing data requires explicit authorization.
+- **BR-017-06:** Export is independent of proprietary backup format.
+
+**Deferred:** Scheduled backups, retention, external/cloud backup integration, and automated verification.
+
+**Distinction:** A backup restores the application; an export makes records usable elsewhere.
+
+### CD-018: Dashboard-centered navigation
+
+**Decision:** Use one primary application window, a persistent sidebar, functional areas, and drill-down views.
+
+**Primary areas:** Dashboard, Transactions, Budgets, Accounts, Investments, Assets & Liabilities, Reports, Settings.
+
+**Requirements**
+- Dashboard is the default landing page.
+- Present net worth, assets, liabilities, cash, allocation, budgets, income/expenses, and trends.
+- Support navigation from summary to underlying details.
+- Clearly distinguish editable data from calculated values and current from historical values.
 
-Import financial transactions from CSV files.
-Support different financial institution file formats.
-Detect potential duplicate transactions.
-Allow users to review imports before accepting them.
-Support transaction categorization.
-Preserve the original source of imported information.
+**UX principles**
+- **UX-018-01:** Understanding takes priority over data entry.
+- **UX-018-02:** Navigation is consistent.
+- **UX-018-03:** Summaries support drill-down where practical.
+- **UX-018-04:** Users need not understand internal architecture.
+- **UX-018-05:** Calculations stay outside the UI.
+- **UX-018-06:** Editable and calculated values are distinct.
+- **UX-018-07:** Current and historical information are identified.
 
-Manual Entry
+**Deferred:** Custom dashboard layouts, saved views, alternate navigation, and web presentation.
+
+### CD-019: Windows account security
+
+**Decision:** Initial release relies on Windows account and file security, without a separate Financial Tracker password or application-managed database encryption.
+
+**Requirements**
+- Operate within the authenticated Windows session.
+- Store data in a user-protected application-data location.
+- Do not transmit financial records externally without an authorized feature.
+- Avoid unnecessary sensitive information in logs.
+- Treat backup and export files as sensitive.
+
+**Explicit limitations**
+- No separate application login, roles, or database encryption.
+- An unlocked authorized Windows session can access the application.
+- A copied, unencrypted database may be readable elsewhere.
+- Full-disk encryption, if configured, is an operating-system protection rather than an application feature.
 
-Enter transactions when electronic records are unavailable.
-Record account balances.
-Update property and commodity valuations.
-Correct or supplement imported information.
+**Business rules**
+- **BR-019-01:** No separate login in initial release.
+- **BR-019-02:** Data is stored in a user-protected location.
+- **BR-019-03:** No unauthorized external transmission.
+- **BR-019-04:** Sensitive logs are minimized.
+- **BR-019-05:** Reassess security before network access or automated financial connections.
+
+**Deferred:** Database encryption, application authentication, auto-lock, encrypted backups, and multiuser permissions.
+
+## 2. Structured design review resolutions
+
+All six initial financial-model findings have been resolved. These resolutions supplement the established CD decisions and are binding conceptual rules.
 
-Data Integrity
+| Finding | Approved resolution | Status |
+|---|---|---|
+| FIN-001 | Transaction-derived balances for transaction-based accounts | Resolved |
+| FIN-002 | Latest valuation on or before report date | Resolved |
+| FIN-003 | Holdings plus uninvested cash determine investment account value | Resolved |
+| FIN-004 | Both accounts exist for internal transfers; manual entry creates both sides | Resolved |
+| FIN-005 | Transaction date controls budget reporting | Resolved |
+| FIN-006 | Preserve historical category structure | Resolved |
+
+### FIN-001: Transaction-derived account balances
 
-All financial information must be treated consistently regardless of its origin.
+**Decision:** For transaction-based accounts, calculate the authoritative balance from an opening balance and subsequent recorded transactions. Institution-reported balances are reconciliation references.
 
-Importantly, duplicate detection must not automatically reject legitimate transactions simply because they share a date and amount.
+**Business rules**
+- **BR-FIN-001-01:** Transaction-derived balances are authoritative for transaction-based accounts.
+- **BR-FIN-001-02:** Each such account has an opening balance and effective starting date.
+- **BR-FIN-001-03:** Transactions preceding the opening balance date are not counted again.
+- **BR-FIN-001-04:** Reported balances are comparison references, not automatic replacements.
+- **BR-FIN-001-05:** Historical corrections recalculate affected balances.
+- **BR-FIN-001-06:** Discrepancies are shown without automatically creating adjustments.
 
-We encountered precisely that problem with two legitimate checks in the previous application.
+**Example:** $10,000 opening balance + $5,000 deposits − $3,000 withdrawals = **$12,000 calculated**. A bank-reported $11,800 balance produces a **$200 discrepancy**, not an automatic override.
 
-2. Future Capabilities
+**Qualification:** Market-valued investment accounts are addressed separately in FIN-003.
 
-Automated Financial Connections
+### FIN-002: Historical asset valuation selection
 
-Retrieve account transactions.
-Retrieve account balances.
-Retrieve investment holdings and valuations.
-Support periodic synchronization.
+**Decision:** For a historical reporting date, use the most recent recorded valuation whose effective date is on or before that date.
+
+**Business rules**
+- **BR-FIN-002-01:** Select by valuation effective date.
+- **BR-FIN-002-02:** Latest eligible prior valuation is authoritative.
+- **BR-FIN-002-03:** Never use a future-effective valuation for an earlier report.
+- **BR-FIN-002-04:** Show underlying valuation dates.
+- **BR-FIN-002-05:** Flag assets without an eligible valuation as incomplete.
+- **BR-FIN-002-06:** Identify stale valuations without inventing estimates.
 
-Electronic Bill Payment
+**Example:** A home valued at $650,000 on January 1 and $675,000 on July 1 uses $650,000 for an April 30 historical report. No interpolation.
 
-Manage scheduled payments.
-Initiate payments through supported financial institutions.
-Track payment status.
-Reconcile completed payments against account transactions.
+### FIN-003: Holdings-based investment account valuation
 
-These are future capabilities, not requirements for the initial release.
+**Decision:** Investment account value is the sum of recorded holding values and uninvested cash. Institution-reported account totals are verification references.
 
-3. Fundamental Design Principle
+**Business rules**
+- **BR-FIN-003-01:** Sum holdings and uninvested cash.
+- **BR-FIN-003-02:** Calculate holdings from recorded quantities and applicable unit values.
+- **BR-FIN-003-03:** Count uninvested cash exactly once.
+- **BR-FIN-003-04:** Institution totals are not authoritative overrides.
+- **BR-FIN-003-05:** Show valuation discrepancies.
+- **BR-FIN-003-06:** Do not add account totals again to underlying holdings in net worth.
+- **BR-FIN-003-07:** Historical holding valuations follow FIN-002.
 
-The method by which financial information enters the application must not determine how that information is stored, interpreted, or reported.
+**Example:** $225,000 holdings + $20,000 cash = **$245,000 calculated account value**. A $250,000 reported total creates a visible **$5,000 difference**.
 
-This will be one of our most important architectural constraints when we eventually begin detailed design.
+**Initial-scope assumption for scenario validation:** Holding quantities may be maintained manually; comprehensive transaction-derived position accounting remains deferred under CD-006.
 
-Conceptual Design: Decision CD-005
-Annual Budgeting with Monthly Allocations
+### FIN-004: Internal transfer integrity and automatic counterpart creation
 
-Decision: Annual budgets with optional monthly allocations.
+**Decision:** A completed internal transfer requires two existing Financial Tracker accounts. A manually entered transfer automatically creates both linked account transactions.
 
-Conceptual Requirements
+**Requirements**
+- Treat the two account entries as one linked financial event.
+- Do not count completed internal transfers as income or expenses.
+- Keep net worth unchanged by the transfer itself.
+- When importing, match existing counterpart transactions or leave a potential transfer pending review rather than blindly creating duplicates.
+- Classify payments to external parties by financial purpose; not every external payment is an expense (for example, mortgage principal).
 
-Annual budgets are authoritative. Each expense category has an annual budget amount.
+**Business rules**
+- **BR-FIN-004-01:** Both accounts must exist for a completed internal transfer.
+- **BR-FIN-004-02:** Both entries represent the same event.
+- **BR-FIN-004-03:** Manual transfer entry creates both linked transactions.
+- **BR-FIN-004-04:** Both entries are created atomically, or neither is created.
+- **BR-FIN-004-05:** Internal transfers do not affect budget income or expense.
+- **BR-FIN-004-06:** Internal transfers alone do not change consolidated net worth.
+- **BR-FIN-004-07:** Imported counterparts are matched or explicitly resolved without duplication.
+- **BR-FIN-004-08:** Corrections preserve both sides' consistency.
+- **BR-FIN-004-09:** Deletion or reversal addresses both sides.
 
-Default monthly allocations. Annual budgets are initially distributed evenly across twelve months.
+**Example:** A $5,000 checking-to-savings transfer creates −$5,000 in checking and +$5,000 in savings, with $0 net-worth and budget impact.
 
-Custom monthly allocations. Users can adjust individual months to accommodate seasonal or irregular expenses.
+**Credit card payments:** Link checking withdrawal and card liability reduction; the original purchases, not the payment, are expenses.
 
-Annual consistency. The sum of the twelve monthly allocations must equal the annual budget.
+### FIN-005: Transaction date determines reporting period
 
-Hierarchical categories. Parent category budgets are calculated from their child categories.
+**Decision:** Use the date financial activity occurred for budgeting and income/expense reports. Preserve posting date when available for matching and reconciliation.
 
-Actual spending. Budget actuals are calculated from categorized transactions, regardless of whether they were imported or manually entered.
+**Business rules**
+- **BR-FIN-005-01:** Transaction date controls budget period.
+- **BR-FIN-005-02:** Preserve posting date when available.
+- **BR-FIN-005-03:** Posting date does not automatically replace transaction date.
+- **BR-FIN-005-04:** Budget and spending reports use a consistent date basis.
+- **BR-FIN-005-05:** Changing transaction date updates affected budget periods.
+- **BR-FIN-005-06:** Changes to reconciled transactions follow CD-016.
 
-Transfers and credit card payments. These do not create additional budget expenses.
+**Example:** A grocery purchase on December 30, 2026, posting January 2, 2027, belongs to the **2026** budget.
 
-Historical budgets. Previous years' budgets and actual spending remain available for comparison.
+**Import fallback:** If a file provides only one date, initially use that as transaction date, preserve its provenance, and allow correction.
 
-An Example
+### FIN-006: Preserve historical category organization
 
-Suppose your annual property tax budget is $6,000.
+**Decision:** Historical budget reports use the category hierarchy applicable to the historical period, not a subsequently reorganized hierarchy.
 
-Instead of allocating $500 every month, you could allocate:
+**Business rules**
+- **BR-FIN-006-01:** Historical reports use their period's hierarchy.
+- **BR-FIN-006-02:** Reorganization does not silently rewrite past budget structures.
+- **BR-FIN-006-03:** Preserve prior category relationships.
+- **BR-FIN-006-04:** Category identities remain stable across changes.
+- **BR-FIN-006-05:** Budget versions retain associated category structures.
+- **BR-FIN-006-06:** Do not automatically substitute current hierarchy into historical reports.
 
-Month	BudgetJanuary	$0
-February	$0
-March	$3,000
-April–August	$0
-September	$3,000
-October–December	$0
-Annual Total	$6,000
+**Example:** If Home Insurance was under Housing in 2026 and moved to Insurance in 2027, the 2026 budget still shows it under Housing.
 
-The application can evaluate both monthly performance and annual performance.
+## 3. Documentation review corrections
 
-Important distinction: Exceeding a monthly allocation does not necessarily mean exceeding the annual budget.
+| Finding | Correction | Status in this file |
+|---|---|---|
+| DOC-001 | Remove duplicated CD-015 | Corrected |
+| DOC-002 | Restore CD-016: Controlled Editing with Change History | Corrected |
+| DOC-003 | Replace CD-014's undecided carryforward note with CD-015 reference | Corrected |
 
-Conceptual Design: Decision CD-006
-Investment and Asset Tracking
+## 4. Deferred capabilities and project boundaries
 
-Decision: Individual Holdings and Asset Allocation, with Future Comprehensive Investment Accounting
+**Deferred, not initial-release requirements:**
+- Automated financial institution connections and electronic bill payment.
+- Automated market valuations and imported valuation feeds.
+- Comprehensive portfolio accounting, tax lots, and investment performance analytics.
+- Forecasting, retirement modeling, and scenario analysis.
+- Automated reconciliation and backups.
+- Network/web deployment and the additional security it requires.
+- Application-specific login, database encryption, and multiuser roles.
+- Multi-currency handling and extensive dashboard customization.
 
-1. Conceptual Requirements
+**Outside the intended product scope:** A business accounting replacement with general ledger, payroll, invoicing, or accounts payable/receivable.
 
-Financial Tracker will support:
+## 5. Remaining validation work
 
-Financial Accounts
+These are **scenario tests and implementation-detail questions**, not changes to approved decisions:
 
-Checking and savings accounts
-Brokerage accounts
-401(k) and retirement accounts
-Other investment accounts
+1. **Credit card purchase and payment:** Confirm one budget expense, linked payment entries, correct liability and net worth.
+2. **Checking-to-brokerage transfer and investment purchase:** Confirm cash movement, holdings updates, and no duplicate net worth.
+3. **Historical net worth:** Confirm opening dates, mortgage-servicer continuity, prior valuations, and completeness indicators.
+4. **Budget revision and category move:** Confirm version comparisons and historical hierarchy preservation.
+5. **Import matching:** Confirm legitimate same-day, same-amount checks survive duplicate review; unmatched transfers remain reviewable.
+6. **Reconciliation and corrections:** Confirm audit history and impact on previously reconciled periods.
+7. **Backup/restore:** Confirm complete, consistent restoration and separate accessible export.
 
-Investment Holdings
+**Open details for later specification:** How manually maintained holding quantities are dated and corrected; how stale a valuation may be before a warning; how transaction and posting dates interact with statement reconciliation; and the exact treatment of a pending imported transfer in provisional reports.
 
-Individual stocks
-Mutual funds
-Exchange-traded funds (ETFs)
-Bonds and Treasury securities
-Cash and cash equivalents
-Other investment instruments
+## 6. Design readiness
 
-Physical Assets
+**Current state:** Foundational conceptual decisions established and initial FIN-001 through FIN-006 review findings resolved. Documentation corrections incorporated. **Scenario-based validation remains before final conceptual design approval and detailed design.**
 
-Real estate
-Precious metals
-Other valuable property
-2. Investment Information
+---
 
-Each investment holding should support:
-
-Investment identification
-Associated financial account
-Quantity owned
-Current unit value
-Total market value
-Asset classification
-Valuation date
-Ownership information
-
-This allows Financial Tracker to calculate asset allocation across multiple accounts.
-
-For example, Treasury securities held in different brokerage accounts could be consolidated into a single fixed-income category for reporting.
-
-3. Asset Valuation
-
-We should distinguish between:
-
-Market-Valued Assets
-
-Assets whose values can change frequently, such as stocks and ETFs.
-
-Periodically Valued Assets
-
-Assets whose values are updated occasionally, such as real estate and physical precious metals.
-
-Cash Assets
-
-Assets whose values are represented directly by account balances.
-
-The application should identify when valuations were last updated.
-
-4. Net Worth Integrity
-
-We establish the following rule:
-
-An asset must contribute to net worth exactly once, regardless of how many accounts, holdings, or reports reference it.
-
-For investment accounts, holdings and uninvested cash contribute to the account's total value.
-
-The account's reported balance may be used for reconciliation but must not be added again.
-
-5. Future Investment Accounting
-
-Our conceptual model should allow future expansion into:
-
-Purchase and sale histories
-Cost basis
-Tax lots
-Realized and unrealized gains
-Dividend and interest tracking
-Investment performance calculations
-
-These capabilities are explicitly deferred beyond the initial release.
-
-Conceptual Design: Decision CD-007
-Financial Dashboard and Historical Analysis
-
-Decision: Financial Tracker will provide a consolidated financial dashboard supported by historical reporting and analysis.
-
-1. Financial Dashboard
-
-The dashboard will present a consolidated view of:
-
-Net Worth: Total assets minus total liabilities.
-Assets: Banking, investments, real estate, commodities, and other property.
-Liabilities: Mortgage and outstanding credit card balances.
-Cash Position: Available cash across financial accounts.
-Asset Allocation: Distribution of assets across investment categories.
-Budget Performance: Actual spending compared with annual budgets.
-Income and Expenses: Financial activity for the selected reporting period.
-
-The dashboard should emphasize clarity rather than overwhelm the user with information.
-
-2. Historical Analysis
-
-Financial Tracker will support:
-
-Net worth trends over time.
-Historical account balances.
-Changes in asset allocation.
-Monthly and annual income comparisons.
-Spending trends by category.
-Budget performance across multiple years.
-Historical changes in liabilities.
-
-Historical reports must distinguish between complete, partial, and estimated financial information, consistent with CD-003.
-
-3. Drill-Down Reporting
-
-Every financial summary should be traceable to its underlying information.
-
-For example:
-
-Net Worth → Assets → Investments → Brokerage Account → Individual Holdings
-
-Similarly:
-
-Annual Expenses → Housing → Property Taxes → Individual Transactions
-
-This principle should apply throughout the application.
-
-4. Future Capabilities
-
-The conceptual design should accommodate future additions such as:
-
-Financial forecasting
-Retirement planning
-Cash flow projections
-Financial goal tracking
-Scenario analysis
-
-These are not initial implementation requirements.
-
-Conceptual Design: Decision CD-008
-Deployment and Application Architecture
-
-Decision: Option A, Local Windows Application
-
-Financial Tracker 1.0 will initially operate as a standalone Windows desktop application.
-
-However, its architecture must maintain a strict separation between the user interface, business logic, and data persistence.
-
-1. Deployment Requirements
-Runs locally on Windows.
-Does not require a web server.
-Does not require cloud hosting.
-Supports offline operation.
-Stores financial information locally.
-Provides backup and restore capabilities.
-Supports exporting financial records.
-Does not depend on internet connectivity for core functionality.
-2. Architectural Principle
-
-The user interface must never own financial business logic.
-
-For example, consider calculating annual budget performance.
-
-The UI should request the information needed to display budget performance.
-
-It should not independently calculate:
-
-Budget totals
-Actual expenditures
-Category rollups
-Budget variances
-
-Those responsibilities belong to the business layer.
-
-The same principle applies to:
-
-Net worth calculations
-Asset valuations
-Transaction categorization
-Transfer handling
-Duplicate detection
-Account reconciliation
-3. Future Web Migration
-
-We will explicitly preserve the possibility of migrating Financial Tracker to a self-hosted web application.
-
-That means:
-
-Business logic must remain independent of Windows-specific technologies.
-Data access must not depend on the user interface.
-Financial calculations must be reusable.
-UI-specific code must remain isolated.
-Application services should expose well-defined operations.
-
-We should assume that a future web migration may require replacing the user interface, but not rewriting the financial engine.
-
-This is an architectural objective, not a guarantee that migration will require no changes.
-
-Conceptual Design: Decision CD-009
-Financial Account Organization
-
-Decision: Option C, Flexible Account Organization
-
-Financial Tracker will treat financial accounts as independent entities that can be associated with financial institutions, ownership arrangements, account types, and logical groupings.
-
-1. Conceptual Requirements
-
-Account Independence
-
-Each financial account has its own identity.
-Accounts exist independently of the financial institutions servicing them.
-Changing financial institutions does not necessarily create a new financial account.
-Historical account information must be preserved.
-
-Financial Institution Relationships
-
-Accounts may be associated with financial institutions.
-An institution may manage multiple accounts.
-Institutional relationships may change over time.
-Historical institution associations should remain available.
-
-Account Classification
-
-Accounts may be classified by:
-
-Account type (checking, savings, brokerage, retirement, credit card, mortgage).
-Ownership (individual or joint).
-Financial institution.
-Financial purpose.
-User-defined groupings.
-
-Account Lifecycle
-
-Accounts may be active, inactive, or closed.
-Closing an account does not delete its historical information.
-Closed accounts remain available for historical reporting.
-Closed accounts should not ordinarily appear in current account summaries unless requested.
-2. Important Business Rules
-
-BR-009-01: Every account must have a unique identity within Financial Tracker.
-
-BR-009-02: An account's identity must remain independent of its current financial institution.
-
-BR-009-03: Account ownership must be consistent with the flexible ownership model established in CD-002.
-
-BR-009-04: Account closure must not remove historical transactions or valuations.
-
-BR-009-05: Financial accounts must not be double-counted when calculating net worth.
-
-3. Example: Mortgage Servicer Change
-
-Your mortgage changed hands in 2024.
-
-Financial Tracker should be able to represent:
-
-One continuing mortgage obligation, if the underlying loan remained unchanged.
-The previous mortgage servicer.
-The current mortgage servicer.
-The effective dates of those relationships.
-The available mortgage balance history.
-
-This allows financial reporting to maintain continuity even when the institution servicing the mortgage changes.
-
-4. Future Considerations
-
-The account model should accommodate:
-
-Multiple accounts at the same institution.
-Accounts with multiple owners.
-Transfers between accounts.
-Accounts denominated in different currencies.
-Future automated institution connections.
-
-Multi-currency functionality and automated connections are not initial implementation requirements.
-
-Status: Established
-
-Conceptual Design: Decision CD-010
-Transaction Management
-
-Decision: Option B, Linked Transactions with Split Categorization
-
-Financial Tracker will maintain financial transactions representing activity within individual accounts while supporting relationships between transactions associated with the same financial event.
-
-The application will support split categorization without requiring comprehensive double-entry accounting.
-
-1. Conceptual Requirements
-
-Individual Transactions
-
-Each transaction belongs to a financial account.
-Transactions record financial activity affecting that account.
-Transactions retain their original transaction dates and amounts.
-Transactions may be imported or manually entered.
-Transactions may be categorized for budgeting and reporting.
-
-Linked Transactions
-
-Related transactions may be associated with a single financial event.
-Transfers between accounts are linked.
-Credit card payments can link the withdrawal from checking with the corresponding credit card payment.
-Linked transactions must not create duplicate income or expenses.
-
-Split Transactions
-
-A transaction may be divided among multiple categories.
-The sum of the splits must equal the original transaction amount.
-Each split contributes to the appropriate budget category.
-Splitting a transaction must not change its effect on the account balance.
-2. Transaction Classification
-
-Financial Tracker should recognize the following conceptual transaction types:
-
-Type	Description	Budget ImpactIncome	Money received from an external source	Income reporting
-Expense	Money spent on goods or services	Expense reporting
-Transfer	Money moved between owned accounts	None
-Credit Card Payment	Payment toward an existing credit card liability	None
-Investment Activity	Purchase or sale of investment holdings	Generally none
-Adjustment	Correction to financial records	Depends on purpose
-
-Investment activity may have associated fees or income that require separate categorization.
-
-3. Business Rules
-
-BR-010-01: Every transaction must be associated with a financial account.
-
-BR-010-02: Transfers between owned accounts must not be classified as income or expenses.
-
-BR-010-03: Credit card payments must not duplicate expenses already recognized when purchases occurred.
-
-BR-010-04: Split transaction amounts must reconcile to the original transaction amount.
-
-BR-010-05: Imported and manually entered transactions must follow identical financial rules.
-
-BR-010-06: Related transactions may be linked without requiring a complete double-entry accounting system.
-
-BR-010-07: Historical transactions must remain available for reporting even when their associated accounts are closed.
-
-4. Project Boundary
-
-Financial Tracker is not intended to replace commercial accounting software.
-
-The initial application will not attempt to provide:
-
-General ledger accounting
-Full double-entry bookkeeping
-Accounts receivable
-Accounts payable
-Payroll processing
-Business invoicing
-Business financial statements
-
-This does not prevent us from eventually adding personal bill management and electronic bill payment, which are separate capabilities.
-
-Conceptual Design: Decision CD-011
-Transaction Categorization
-
-Decision: Option C, Default Categories with Full Customization
-
-Financial Tracker will provide a predefined hierarchy of income and expense categories that users can customize to reflect their financial circumstances.
-
-1. Conceptual Requirements
-
-Default Categories
-
-Provide an initial collection of income and expense categories.
-Organize categories hierarchically.
-Allow users to begin categorizing transactions without creating their entire category structure.
-Allow modification of the default structure.
-
-Category Customization
-
-Users may:
-
-Create categories and subcategories.
-Rename existing categories.
-Move categories within the hierarchy.
-Deactivate categories no longer needed.
-Reactivate previously deactivated categories.
-Organize categories according to personal preferences.
-
-Category Identity
-
-Every category maintains a stable identity.
-Renaming a category does not change its identity.
-Historical transactions retain their category associations.
-Deactivating a category does not remove historical information.
-2. Budget Integration
-
-Categories will provide the organizational foundation for budgeting.
-
-Consistent with CD-005:
-
-Annual budgets are established at the appropriate category level.
-Parent category budgets are calculated from their children.
-Monthly allocations support irregular spending.
-Actual spending is calculated from categorized transactions.
-Budget reports support category-level drill-down.
-
-Important: Not every category necessarily requires a budget.
-
-For example, investment transfers may need classification for reporting without representing budgeted expenses.
-
-3. Income and Expense Separation
-
-Income and expense categories should be distinguishable.
-
-Examples:
-
-Income
-
-Employment
-Social Security
-Pension
-Interest
-Dividends
-
-Expenses
-
-Housing
-Utilities
-Groceries
-Transportation
-Healthcare
-Entertainment
-
-Transfers and investment purchases should not be treated as ordinary income or expense categories merely because money enters or leaves an account.
-
-4. Historical Consistency
-
-We should establish an important principle:
-
-Changes to category organization must not silently alter historical financial information.
-
-For example, if you move "Home Insurance" from "Housing" to "Insurance," the underlying transactions should retain their category identities.
-
-However, we still need to decide whether historical reports should reflect the original category hierarchy or the current hierarchy.
-
-That question can be resolved during detailed business-rule development.
-
-5. Business Rules
-
-BR-011-01: Categories must have unique, persistent identities.
-
-BR-011-02: Category names and hierarchical relationships may be modified.
-
-BR-011-03: Category deactivation must preserve historical transaction associations.
-
-BR-011-04: Transaction categorization must be independent of transaction entry method.
-
-BR-011-05: Category hierarchy must support budget aggregation.
-
-BR-011-06: Categories must distinguish income, expenses, and non-budget financial activity.
-
-Status: Established
-
-Conceptual Design: Decision CD-012
-Account Reconciliation
-
-Decision: Option B, Transaction Reconciliation
-
-Financial Tracker will support reconciling recorded financial transactions against statements provided by financial institutions.
-
-The application will maintain reconciliation history and support future automated reconciliation capabilities.
-
-1. Conceptual Requirements
-
-Statement Reconciliation
-
-Select a financial account for reconciliation.
-Record the statement beginning and ending dates.
-Record the statement ending balance.
-Identify transactions that have cleared the financial institution.
-Compare cleared transactions against the statement balance.
-Identify discrepancies.
-Complete reconciliation when the balances agree.
-
-Transaction Status
-
-Transactions should support distinct reconciliation states:
-
-Status	DescriptionUncleared	Recorded but not confirmed by the institution
-Cleared	Confirmed by the financial institution
-Reconciled	Included in a completed reconciliation
-
-Reconciliation History
-
-Preserve completed reconciliations.
-Record statement dates and balances.
-Maintain the transactions associated with each reconciliation.
-Allow historical reconciliation results to be reviewed.
-2. Reconciliation Integrity
-
-We should establish several important business rules.
-
-BR-012-01: A reconciliation must be associated with a specific financial account.
-
-BR-012-02: Completed reconciliations must preserve their statement information and associated transactions.
-
-BR-012-03: Transactions included in completed reconciliations must not be silently modified or deleted.
-
-BR-012-04: Corrections affecting reconciled transactions must be explicitly identified and recorded.
-
-BR-012-05: Reconciliation discrepancies must be visible to the user.
-
-BR-012-06: Reconciliation status must not determine whether a transaction contributes to budget reporting.
-
-That last rule is particularly important.
-
-For example, a grocery purchase should contribute to budget actuals even if it has not yet cleared the credit card account.
-
-3. Reconciliation Scope
-
-For the initial release, reconciliation will primarily apply to:
-
-Checking accounts
-Savings accounts
-Credit card accounts
-
-Other accounts, including brokerage and mortgage accounts, may require different reconciliation methods.
-
-We should accommodate those differences without unnecessarily complicating the initial implementation.
-
-4. Future Automation
-
-The conceptual design should support future capabilities such as:
-
-Automatically matching imported transactions.
-Identifying missing transactions.
-Suggesting potential corrections.
-Reconciling imported statement balances.
-Highlighting unusual discrepancies.
-
-These capabilities are deferred beyond the initial release.
-
-Status: Established
-
-Revised Decision CD-013
-Asset Valuation Management
-
-Decision: Option A, Manual Asset Valuations with Future Automation
-
-Status: Established (Revised)
-
-1. Initial Capabilities
-
-Financial Tracker will support:
-
-Manual entry of asset valuations.
-Manual updates to investment prices.
-Recording valuation dates.
-Identifying valuation sources.
-Preserving historical valuations.
-Identifying outdated valuations.
-Using recorded valuations in net worth calculations.
-
-2. Valuation Methods
-Asset Type	Initial MethodChecking and savings	Recorded account balances
-Stocks and ETFs	Manually entered prices
-Mutual funds	Manually entered values
-Bonds and Treasury securities	Manually entered values
-Precious metals	Quantity × manually entered unit price
-Real estate	Manually entered estimated market value
-Other property	Manually entered estimated value
-
-3. Future Capabilities
-
-The application should eventually accommodate:
-
-Imported investment valuations.
-Automated market prices.
-Automated brokerage valuations.
-Scheduled valuation updates.
-External market data services.
-
-These capabilities are deferred beyond the initial release.
-
-4. Business Rules
-
-BR-013-01: Every valuation must be associated with an identifiable asset or holding.
-
-BR-013-02: Every valuation must include an effective date.
-
-BR-013-03: Every valuation must identify its source.
-
-BR-013-04: Historical valuations must be preserved.
-
-BR-013-05: Missing or outdated valuations must be identifiable.
-
-BR-013-06: Asset valuations must not cause double-counting in net worth calculations.
-
-BR-013-07: Future automated valuations must follow the same financial calculation rules as manual valuations.
-
-
-Status: Established
-
-Conceptual Design: Decision CD-014
-Budget Revisions and Version Control
-
-Decision: Option C, Versioned Annual Budgets
-
-Status: Established
-
-1. Conceptual Requirements
-
-Original Annual Budget
-
-Each budget year begins with an established annual budget.
-The original budget is preserved.
-Annual amounts are allocated across twelve months, consistent with CD-005.
-Parent category budgets are calculated from their children.
-
-Budget Revisions
-
-Users may revise budgets during the year.
-Each revision creates a new budget version.
-Previous versions remain available.
-Revisions may affect annual amounts, monthly allocations, or both.
-Each revision records its effective date.
-
-Budget Comparisons
-
-Financial Tracker will support comparisons between:
-
-Actual spending and original budget.
-Actual spending and current revised budget.
-Original budget and revised budget.
-Budget performance across multiple years.
-2. Example
-
-Suppose the annual home maintenance budget changes during the year.
-
-Budget Version	Annual AmountOriginal	$6,000
-March Revision	$8,000
-September Revision	$8,500
-
-At year-end, actual spending is $8,200.
-
-Financial Tracker would report:
-
-Comparison	VarianceOriginal Budget	$2,200 over
-Current Budget	$300 under
-
-Both comparisons are useful.
-
-The original budget tells us how actual spending compared with the initial plan.
-
-The revised budget tells us how spending compared with the latest expectations.
-
-3. Business Rules
-
-BR-014-01: Original annual budgets must be preserved.
-
-BR-014-02: Budget revisions must create identifiable versions.
-
-BR-014-03: Previous budget versions must remain available for historical reporting.
-
-BR-014-04: Monthly allocations must total the annual budget for each version.
-
-BR-014-05: Parent category budgets must be calculated from child category budgets.
-
-BR-014-06: Budget actuals must remain independent of budget versions.
-
-BR-014-07: Reports must identify which budget version is being used.
-
-BR-014-08: Historical budget comparisons must not silently substitute revised budgets for original budgets.
-
-4. Budget Carryforward
-
-Not yet decided.
-
-Whether unused budget amounts should carry forward into subsequent years will be addressed separately.
-
-Conceptual Design: Decision CD-015
-Annual Budget Carryforward
-
-Decision: Option A, No Automatic Carryforward
-
-Status: Established
-
-1. Conceptual Requirements
-Each annual budget operates independently.
-Unused budget amounts expire at the end of the budget year.
-Unspent amounts do not automatically increase the following year's budget.
-Budget overruns do not automatically reduce the following year's budget.
-Users may manually consider prior-year results when establishing new budgets.
-Historical budget performance remains available for comparison.
-2. Business Rules
-
-BR-015-01: Budget allocations apply only to their designated budget year.
-
-BR-015-02: Unused budget allocations do not carry forward.
-
-BR-015-03: Budget deficits do not carry forward.
-
-BR-015-04: Each year's budget is established independently.
-
-BR-015-05: Historical budget results remain available regardless of the current budget year.
-
-3. Important Distinction
-
-Budget balances are not cash balances.
-
-For example, if you budget $5,000 for home maintenance and spend $3,000, the remaining $2,000 represents unused spending authorization.
-
-It does not necessarily represent $2,000 sitting in a bank account.
-
-This distinction is particularly important when calculating net worth.
-
-Conceptual Design: Decision CD-015
-Annual Budget Carryforward
-
-Decision: Option A, No Automatic Carryforward
-
-Status: Established
-
-1. Conceptual Requirements
-Each annual budget operates independently.
-Unused budget amounts expire at the end of the budget year.
-Unspent amounts do not automatically increase the following year's budget.
-Budget overruns do not automatically reduce the following year's budget.
-Users may manually consider prior-year results when establishing new budgets.
-Historical budget performance remains available for comparison.
-2. Business Rules
-
-BR-015-01: Budget allocations apply only to their designated budget year.
-
-BR-015-02: Unused budget allocations do not carry forward.
-
-BR-015-03: Budget deficits do not carry forward.
-
-BR-015-04: Each year's budget is established independently.
-
-BR-015-05: Historical budget results remain available regardless of the current budget year.
-
-3. Important Distinction
-
-Budget balances are not cash balances.
-
-For example, if you budget $5,000 for home maintenance and spend $3,000, the remaining $2,000 represents unused spending authorization.
-
-It does not necessarily represent $2,000 sitting in a bank account.
-
-This distinction is particularly important when calculating net worth.
-
-Conceptual Design: Decision CD-017
-Backup and Recovery
-
-Decision: Option A, Manual Backup and Restore
-
-Status: Established
-
-1. Conceptual Requirements
-
-Financial Tracker will provide:
-
-Manual Backup
-
-Users can initiate a backup at any time.
-Users can select the backup destination.
-Backups include all information necessary to restore the application.
-The application confirms whether the backup succeeded or failed.
-
-Manual Restore
-
-Users can restore financial information from a previously created backup.
-The application validates the backup before restoring.
-Users receive a warning before existing information is replaced.
-Failed restores must not leave the application in a partially restored state.
-
-Data Export
-
-Users can export financial records independently of the backup process.
-Exported information should use documented, accessible formats.
-Export functionality must not require a proprietary service.
-
-2. Business Rules
-
-BR-017-01: Backups must contain all information required to reconstruct the application's financial records.
-
-BR-017-02: Backup operations must preserve data consistency.
-
-BR-017-03: Restore operations must validate backup integrity before modifying existing information.
-
-BR-017-04: Restore failures must not corrupt existing financial records.
-
-BR-017-05: Users must explicitly authorize restoration when existing data will be replaced.
-
-BR-017-06: Data export must remain independent of application-specific backup formats.
-
-3. Future Enhancements
-
-The conceptual design will accommodate:
-
-Scheduled automatic backups.
-Backup retention policies.
-External storage destinations.
-Cloud backup integration.
-Automated backup verification.
-
-These capabilities are deferred beyond the initial release.
-
-4. Important Distinction
-
-Backup and export serve different purposes.
-
-A backup preserves everything necessary to restore Financial Tracker.
-
-An export makes financial information available for use outside Financial Tracker.
-
-Both are valuable, but they should not be treated as interchangeable.
-
-Conceptual Design: Decision CD-018
-Dashboard-Centered User Experience
-
-Decision: Option B, Dashboard-Centered Navigation
-
-Status: Established
-
-1. Conceptual Requirements
-
-Main Application Window
-
-A single primary application window.
-A persistent navigation sidebar.
-A financial dashboard as the default landing page.
-Dedicated functional areas accessible through navigation.
-Consistent navigation and interaction patterns.
-
-Primary Navigation
-
-The application will provide access to:
-
-Dashboard
-Transactions
-Budgets
-Accounts
-Investments
-Assets & Liabilities
-Reports
-Settings
-
-These represent conceptual functional areas, not final screen designs.
-
-2. Dashboard
-
-Consistent with CD-007, the dashboard will present:
-
-Current net worth.
-Total assets and liabilities.
-Cash position.
-Investment allocation.
-Annual budget performance.
-Income and expense summaries.
-Historical financial trends.
-
-Dashboard information should support navigation to underlying details.
-
-3. Drill-Down Navigation
-
-Users should be able to move naturally from summaries to details.
-
-Example: Budget Navigation
-
-Annual Budget → Housing → Home Maintenance → Individual Transactions
-
-Example: Investment Navigation
-
-Investments → Brokerage Account → Individual Holdings → Valuation History
-
-Example: Net Worth Navigation
-
-Net Worth → Assets → Real Estate → Property Valuation History
-
-4. User Experience Principles
-
-UX-018-01: Financial understanding takes priority over data entry.
-
-UX-018-02: Navigation must remain consistent across functional areas.
-
-UX-018-03: Summary information should support drill-down wherever practical.
-
-UX-018-04: Users should not need to understand the application's internal architecture.
-
-UX-018-05: Financial calculations must remain outside the user interface, consistent with CD-008.
-
-UX-018-06: The interface should clearly distinguish editable information from calculated values.
-
-UX-018-07: Historical and current financial information must be clearly identified.
-
-5. Future Considerations
-
-The design should accommodate:
-
-Customizable dashboard layouts.
-User-selected dashboard metrics.
-Saved reporting views.
-Alternative navigation layouts.
-Future web-based presentation.
-
-These are not required for the initial release.
-
-Conceptual Design: Decision CD-019
-Application Security and Access Control
-
-Decision: Option A, Windows Account Security
-
-Status: Established
-
-1. Security Philosophy
-
-Financial Tracker 1.0 will rely primarily on Windows operating system security to control access to the application and its financial information.
-
-The initial release will not implement a separate application authentication system.
-
-Guiding Principle: Security measures should provide meaningful protection rather than merely create the appearance of security.
-
-2. Conceptual Requirements
-
-Application Access
-
-Financial Tracker operates within the authenticated Windows user session.
-No separate application username or password is required.
-Access to application data relies on Windows file permissions.
-Financial records are stored in a location appropriate for user-specific application data.
-
-Financial Data Protection
-
-Financial information must not be stored in publicly accessible locations.
-Application data should be protected by operating system permissions.
-Financial records must not be transmitted to external services without an explicitly authorized feature requiring it.
-Sensitive financial information should not appear unnecessarily in diagnostic logs.
-
-Backup Security
-
-Users control where backup files are stored.
-Backups must be treated as sensitive financial information.
-Exported financial records require the same consideration.
-3. Explicit Limitations
-
-We should document what this decision does not provide.
-
-No application-specific authentication.
-No application-managed database encryption.
-No separate user roles or permissions.
-No protection against someone already operating within an authorized, unlocked Windows session.
-No guarantee that copied database files cannot be read elsewhere.
-
-Windows full-disk encryption, if enabled, may provide additional protection for data at rest, but it is outside Financial Tracker's application-level security.
-
-4. Future Security Enhancements
-
-The conceptual design should accommodate:
-
-Database encryption.
-Application authentication.
-Automatic application locking.
-Encrypted backups.
-More granular access permissions.
-Security requirements associated with future network access.
-
-These capabilities are deferred.
-
-Important: If we eventually move Financial Tracker to a network-accessible or web-hosted application, we must revisit this decision before deployment.
-
-5. Business Rules
-
-BR-019-01: Financial Tracker will not require application-specific authentication in its initial release.
-
-BR-019-02: Application data must be stored in a user-protected location.
-
-BR-019-03: Financial information must not be transmitted externally without an authorized purpose.
-
-BR-019-04: Sensitive financial information must not be unnecessarily exposed through application logging.
-
-BR-019-05: Security requirements must be reassessed before enabling network access or automated financial connections.
-
+*Financial Tracker 1.0: understanding our financial position through consistent, explainable financial records.*
