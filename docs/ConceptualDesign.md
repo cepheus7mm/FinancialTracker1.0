@@ -1,576 +1,436 @@
 # Financial Tracker 1.0
+## Conceptual Design Baseline, Version 1.0
 
-## Conceptual Design Specification
+**Status: APPROVED**  
+**Scope:** CD-001–019, FIN-001–006, SV-001–007, CDR-001–006  
+**Baseline principle:** Changes after approval require an explicit decision, rationale, impact review, and revision to this document.
 
-**Status:** Working specification, initial structured review completed  
-**Scope:** Approved decisions CD-001 through CD-019 and review resolutions FIN-001 through FIN-006  
-**Purpose:** Authoritative conceptual reference for subsequent scenario validation and detailed design.
+> **Mission:** Understand our financial position. Accurate financial records serve understanding, not recordkeeping for its own sake.
 
-> **Mission:** Understand our financial position. Financial records are collected to support financial understanding, not recordkeeping for its own sake.
+**Approval basis:** Foundational design review, six financial-model findings, seven hypothetical scenario validations, and six substantive cross-decision resolutions. These are conceptual validations, not executable software tests.
 
-### Document conventions
+## 1. Decision register
 
-- **Established** means the decision has been approved.
-- **Deferred** means intentionally outside the initial release, although future expansion should remain possible.
-- **Open** means a scenario or detailed business rule still needs validation.
-- **BR** identifiers designate business rules; **UX** identifiers designate user-experience principles.
-- Illustrative amounts and dates are examples, not actual household financial records.
-
-## Decision register
-
-| ID | Decision | Status |
+| Group | Decisions | Status |
 |---|---|---|
-| CD-001 | Financial understanding as the primary purpose | Established |
-| CD-002 | Flexible financial ownership | Established |
-| CD-003 | Historical financial tracking | Established |
-| CD-004 | File imports and manual entry; future connections and bill pay | Established |
-| CD-005 | Annual budgets with monthly allocations | Established |
-| CD-006 | Individual holdings and asset allocation | Established |
-| CD-007 | Dashboard with historical analysis | Established |
-| CD-008 | Local Windows application with separated business logic | Established |
-| CD-009 | Flexible financial account organization | Established |
-| CD-010 | Linked transactions with split categorization | Established |
-| CD-011 | Default categories with full customization | Established |
-| CD-012 | Transaction reconciliation | Established |
-| CD-013 | Manual valuations; future import and automation | Established, revised |
-| CD-014 | Versioned annual budgets | Established |
-| CD-015 | No annual budget carryforward | Established |
-| CD-016 | Controlled editing with change history | Established, restored |
-| CD-017 | Manual backup and restore | Established |
-| CD-018 | Dashboard-centered navigation | Established |
-| CD-019 | Windows account security | Established |
+| Foundational | CD-001 through CD-019 | Established |
+| Financial-model review | FIN-001 through FIN-006 | Resolved |
+| Scenario validation | SV-001 through SV-007 | Conceptually passed |
+| Cross-decision review | CDR-001 through CDR-006 | Resolved |
 
-## 1. Foundational conceptual decisions
+## 2. Foundational conceptual decisions
 
-### CD-001: Application mission
 
-**Decision:** Financial Tracker is a personal financial management application designed to provide a comprehensive, accurate, understandable view of household financial position.
+### CD-001: Mission
 
-It consolidates financial information, monitors income and expenses, evaluates budgets, tracks assets and liabilities, and measures net worth over time.
+**Decision:** A personal financial management application providing an accurate, understandable consolidated household financial picture.
 
-**Guiding principle:** Recordkeeping serves financial understanding. Transactions explain spending and cash flow; budgets evaluate plans; investments explain allocation; net worth shows changes in financial position.
+**Requirements and constraints**
+- Show cash flow, budget performance, assets, liabilities, and net worth.
+- Every summary should be explainable from underlying financial records.
+
 
 ### CD-002: Flexible financial ownership
 
-**Decision:** Support individually and jointly owned accounts, assets, and liabilities, together with consolidated household reporting.
+**Decision:** Support individual and joint ownership with consolidated and owner-specific reporting.
 
-**Requirements**
-- Associate financial records with individual or joint ownership.
-- Provide owner-specific and household-wide reporting.
-- Distinguish **ownership**, **account management**, and **report inclusion**.
-- Do not let ownership determine transaction categorization or budgeting rules.
-- Count jointly owned assets only once in consolidated household net worth.
+**Requirements and constraints**
+- Distinguish ownership, account management, and report inclusion.
+- Jointly owned assets contribute only once to household net worth.
 
-**Guiding principle:** Ownership is recorded consistently and reused throughout the application.
 
-### CD-003: Historical financial tracking
+### CD-003: Historical tracking
 
-**Decision:** Preserve useful financial history without requiring complete records for all past periods.
+**Decision:** Preserve available history without requiring complete records before a known start date.
 
-**Requirements**
-- Preserve transactions, spending categories, historical balances, asset valuations, and liabilities.
-- Retain records after accounts become inactive or closed.
-- Maintain continuity of an underlying mortgage obligation when only its servicer changes.
-- Permit accounts or assets to begin tracking from a known opening date or value.
-- Mark historical reports as **complete**, **partial**, or **estimated** as appropriate.
+**Requirements and constraints**
+- Retain account, transaction, valuation, mortgage, and budget history.
+- Label incomplete or estimated historical information; never imply unsupported accuracy.
 
-**Guiding principle:** Never present incomplete history as though it were fully accurate.
 
-### CD-004: Financial data acquisition and integration
+### CD-004: Data acquisition
 
-**Decision:** Initially use file-based transaction imports and manual entry; defer automated financial connections and electronic bill payment.
+**Decision:** Initially import CSV files and permit manual entry; defer automated connections and electronic bill pay.
 
-**Initial capabilities**
-- Import CSV transactions from varying institution formats.
-- Preview and review imports before acceptance.
-- Flag potential duplicates without silently rejecting legitimate transactions.
-- Categorize imports and preserve their provenance.
-- Manually enter transactions, balances, valuations, and corrections.
-- Apply identical financial rules to manually entered and imported data.
+**Requirements and constraints**
+- Review imported records before acceptance; preserve source provenance.
+- Apply identical business rules to manual and imported information.
+- Use import history and partial import review per SV-005.
 
-**Deferred capabilities**
-- Institution connections for transactions, balances, and holdings.
-- Periodic synchronization.
-- Electronic bill scheduling, initiation, status, and reconciliation.
 
-**Guiding principle:** Source of data must not change its financial interpretation.
+### CD-005: Annual budgeting
 
-### CD-005: Annual budgeting with monthly allocations
+**Decision:** Annual budgets with twelve customizable monthly allocations.
 
-**Decision:** Annual category budgets are authoritative, with twelve monthly allocations that may be customized.
+**Requirements and constraints**
+- Monthly allocations total the annual budget; default evenly distributed.
+- Parent budgets equal child sums; actuals derive from eligible categorized transactions.
+- Transfers and card payments do not double-count spending.
 
-**Requirements**
-- Distribute an annual amount evenly by default; permit seasonal monthly overrides.
-- Require monthly allocations to sum to the annual amount.
-- Calculate parent-category budgets from child-category budgets.
-- Calculate actuals from eligible categorized transactions regardless of source.
-- Exclude transfers and credit card payments from additional expense totals.
-- Preserve historical budgets and actuals.
-- Distinguish exceeding a monthly allocation from exceeding the annual budget.
 
-**Example:** A $6,000 annual property-tax budget might allocate $3,000 in March and $3,000 in September, with $0 in other months.
+### CD-006: Holdings and asset allocation
 
-### CD-006: Investment and asset tracking
+**Decision:** Track individual investment holdings and physical assets, with basic purchases and sales.
 
-**Decision:** Track individual holdings and asset allocation, without initially implementing comprehensive portfolio accounting.
+**Requirements and constraints**
+- Track holdings, quantities, accounts, classification, manual prices, and valuation dates.
+- Purchases and sales automatically update cash and quantities together (SV-002).
+- Opening positions are permitted (CDR-001).
+- Defer tax lots, comprehensive cost basis, gains, and performance accounting.
 
-**Supported concepts**
-- Financial accounts: checking, savings, brokerage, 401(k), IRA, and other investment accounts.
-- Holdings: stocks, funds, ETFs, bonds, Treasuries, cash, and other instruments.
-- Physical assets: real estate, precious metals, and other valuable property.
-- Holding attributes: identity, account, quantity, unit value, total value, asset class, valuation date, and ownership.
-- Distinguish market-valued, periodically valued, and cash assets.
 
-**Net worth integrity:** Count holdings and uninvested cash, not both those components and a duplicate account-level total.
+### CD-007: Dashboard and historical reporting
 
-**Deferred:** Trade history, cost basis, tax lots, gains, income analytics, and investment performance accounting.
+**Decision:** Provide current financial dashboard and historical analysis with drill-down.
 
-### CD-007: Financial dashboard and historical analysis
+**Requirements and constraints**
+- Show net worth, cash, assets, liabilities, allocation, budgets, income, and spending.
+- Show trends and explain source data; identify incomplete and stale historical values.
 
-**Decision:** Provide a consolidated dashboard with historical analysis and drill-down.
 
-**Dashboard measures**
-- Net worth, assets, liabilities, and cash position.
-- Asset allocation and investment totals.
-- Annual budget performance.
-- Income and expense summaries.
+### CD-008: Local deployment and separation
 
-**Historical reporting**
-- Net worth and account-balance trends.
-- Asset allocation changes.
-- Monthly and annual income and spending comparisons.
-- Budget and liability history.
-- Clearly distinguish complete, partial, and estimated information.
+**Decision:** Initial Windows desktop application with UI, financial logic, and persistence separated.
 
-**Drill-down examples**
-- Net Worth → Assets → Investments → Brokerage → Holdings.
-- Annual Expenses → Housing → Property Taxes → Transactions.
+**Requirements and constraints**
+- Core operations run offline; no server or cloud required.
+- Financial rules must not reside in UI code.
+- Preserve potential future reuse of financial engine in a web application.
 
-**Deferred:** Forecasts, retirement modeling, goals, and scenario analysis.
 
-### CD-008: Deployment and architectural separation
+### CD-009: Account organization
 
-**Decision:** Initially deliver a local Windows desktop application, with a clear separation of presentation, business logic, and persistence.
+**Decision:** Accounts have stable identities independent of current institution or servicer.
 
-**Requirements**
-- Work offline without a web server or cloud hosting.
-- Store financial information locally and support backup, restore, and export.
-- Keep financial calculations, reconciliation, import rules, transfer logic, and budget calculations outside UI code.
-- Keep business services independent of Windows-specific UI technology.
-- Allow future migration to a self-hosted web interface without intending to rewrite the financial engine.
+**Requirements and constraints**
+- Organize by institution, type, owner, purpose, or custom grouping.
+- Retain historical relationships and closed-account history.
+- Mortgage servicing changes do not automatically create new debt.
 
-**Constraint:** Web migration may require a new interface and additional security; reuse is an architectural objective, not a guarantee.
 
-### CD-009: Flexible financial account organization
+### CD-010: Linked transactions and splits
 
-**Decision:** Accounts have independent identities and may be grouped by institution, type, ownership, purpose, or custom grouping.
+**Decision:** Link related account entries and permit category splits without full double-entry accounting.
 
-**Requirements**
-- Preserve account identity across institutional or servicing changes where the underlying obligation remains the same.
-- Retain historical institution associations.
-- Support active, inactive, and closed account states.
-- Retain closed-account history while ordinarily hiding closed accounts from current summaries.
-- Support multiple accounts at one institution and multiple owners.
+**Requirements and constraints**
+- Internal transfers require two existing accounts; manual transfers create both sides atomically.
+- Split amounts sum to the transaction amount.
+- Credit card payments and investment principal are not ordinary budget expenses.
+- No business general ledger, invoicing, payroll, or accounts payable/receivable.
 
-**Business rules**
-- **BR-009-01:** Each account has a unique identity.
-- **BR-009-02:** Account identity is independent of current institution.
-- **BR-009-03:** Ownership follows CD-002.
-- **BR-009-04:** Closure does not delete history.
-- **BR-009-05:** Accounts are not double-counted in net worth.
 
-**Deferred:** Multi-currency handling and automated institution connections.
+### CD-011: Customizable categories
 
-### CD-010: Linked transactions with split categorization
+**Decision:** Provide defaults with full category customization and stable identities.
 
-**Decision:** Use account-level transactions linked when they represent the same event, without a full double-entry general ledger.
+**Requirements and constraints**
+- Rename, add, deactivate, reactivate, and reorganize categories without losing historical associations.
+- Annual budget hierarchies are preserved; new midyear categories follow CDR-005.
 
-**Requirements**
-- Every transaction belongs to an account and retains its date, amount, and categorization.
-- Link both sides of transfers and credit card payments.
-- Permit expense splits across categories; split amounts must equal the transaction amount.
-- Splitting changes budget classification, not the account-balance impact.
-- Distinguish income, expense, transfer, credit card payment, investment activity, and adjustments.
 
-**Business rules**
-- **BR-010-01:** Every transaction belongs to an account.
-- **BR-010-02:** Internal transfers are not income or expenses.
-- **BR-010-03:** Credit card payments do not duplicate purchase expenses.
-- **BR-010-04:** Splits reconcile to their original transaction.
-- **BR-010-05:** Import and manual entry obey the same rules.
-- **BR-010-06:** Linked events do not require full double-entry bookkeeping.
-- **BR-010-07:** Closed accounts retain historical transactions.
+### CD-012: Reconciliation
 
-**Out of scope:** General ledger, accounts payable/receivable, payroll, invoicing, and business financial statements. Future personal bill pay is distinct from business accounting.
+**Decision:** Manually reconcile statements with uncleared, cleared, and reconciled transaction states.
 
-### CD-011: Default categories with full customization
+**Requirements and constraints**
+- Preserve statements, balances, matched transactions, and reconciliation history.
+- Reconciled financial corrections reopen financially affected reconciliations (SV-006, CDR-004).
+- Clearance does not control budget inclusion.
 
-**Decision:** Supply a useful default income/expense hierarchy and permit users to customize it fully.
 
-**Requirements**
-- Create, rename, move, deactivate, and reactivate categories and subcategories.
-- Preserve stable category identities and historical transaction associations.
-- Use category hierarchy for budget rollups and drill-down.
-- Allow categories that are not budgeted.
-- Distinguish income, expenses, and non-budget financial activity.
+### CD-013: Manual valuations
 
-**Business rules**
-- **BR-011-01:** Category identity is persistent.
-- **BR-011-02:** Names and hierarchy can change.
-- **BR-011-03:** Deactivation preserves history.
-- **BR-011-04:** Categorization is independent of entry source.
-- **BR-011-05:** Hierarchy supports budget aggregation.
-- **BR-011-06:** Income, expenses, and non-budget activity are distinguished.
+**Decision:** Use manual asset valuations initially, with future imported and automated pricing.
 
-**Historical hierarchy rule:** See FIN-006.
+**Requirements and constraints**
+- Preserve effective date, source, and historical values.
+- Holdings use quantity times eligible recorded price; property uses manually entered estimates.
+- Historical selection follows FIN-002 and stale warnings follow CDR-006.
 
-### CD-012: Account reconciliation
-
-**Decision:** Support manual transaction reconciliation against financial institution statements; defer automated reconciliation.
-
-**Requirements**
-- Select account, statement period, and statement ending balance.
-- Mark transactions **uncleared**, **cleared**, or **reconciled**.
-- Compare cleared activity with statement balances and expose discrepancies.
-- Preserve completed statement details and associated transactions.
-- Warn and record changes to reconciled transactions.
-- Include eligible expenses in budgets regardless of clearance status.
-
-**Business rules**
-- **BR-012-01:** Reconciliation belongs to an account.
-- **BR-012-02:** Completed statement and transaction associations are preserved.
-- **BR-012-03:** Reconciled transactions cannot be silently altered or deleted.
-- **BR-012-04:** Corrections to reconciled items are recorded.
-- **BR-012-05:** Discrepancies remain visible.
-- **BR-012-06:** Clearance status does not control budget inclusion.
-
-**Initial focus:** Checking, savings, and credit cards; investment and mortgage reconciliation may differ.
-
-### CD-013: Manual asset valuations, future automation
-
-**Decision:** **Revised to Option A.** Initial valuations are manual; imports and automated market prices are deferred.
-
-**Requirements**
-- Enter asset values or unit prices manually.
-- Record effective date, source, and valuation history.
-- Flag missing or stale valuations.
-- Calculate precious-metal values from quantity and manually entered unit price.
-- Use account balances for cash assets and manually estimated market values for property.
-
-| Asset | Initial valuation method |
-|---|---|
-| Checking and savings | Recorded account balances |
-| Stocks, ETFs, funds | Manually entered unit prices or values |
-| Bonds and Treasuries | Manually entered prices or values |
-| Precious metals | Quantity × manually entered unit price |
-| Real estate and other property | Manually entered estimated value |
-
-**Business rules**
-- **BR-013-01:** Valuation identifies an asset or holding.
-- **BR-013-02:** Valuation has an effective date.
-- **BR-013-03:** Valuation has a source.
-- **BR-013-04:** Historical valuations are preserved.
-- **BR-013-05:** Missing or stale values are identifiable.
-- **BR-013-06:** Valuations cannot double-count assets.
-- **BR-013-07:** Future automated values obey the same calculation rules.
-
-**Deferred:** Imported valuations, market data feeds, and scheduled updates. Historical selection is governed by FIN-002.
 
 ### CD-014: Versioned annual budgets
 
-**Decision:** Preserve the original annual budget and each subsequent revision.
+**Decision:** Preserve original and every revised annual budget.
 
-**Requirements**
-- Each year begins with an original annual budget and twelve monthly allocations.
-- Each revision creates an identifiable version with an effective date.
-- Revisions can change annual amounts, monthly allocations, or both.
-- Compare actual spending against original and current revised budgets.
-- Preserve earlier versions and category rollups.
+**Requirements and constraints**
+- Each revision applies to the full budget year and has identifiable version/date.
+- Revised monthly allocations total the annual amount.
+- Reports distinguish original and revised budgets; actuals do not change on revision.
 
-**Business rules**
-- **BR-014-01:** Preserve original budgets.
-- **BR-014-02:** Revisions create identifiable versions.
-- **BR-014-03:** Prior versions remain reportable.
-- **BR-014-04:** Monthly allocations sum to each version's annual total.
-- **BR-014-05:** Parent budgets sum their children.
-- **BR-014-06:** Actuals are independent of budget versions.
-- **BR-014-07:** Reports identify the version used.
-- **BR-014-08:** Historical comparisons do not silently replace original budgets.
 
-**Example:** An original $6,000 maintenance budget revised to $8,000 and then $8,500 can be compared with $8,200 actual spending: $2,200 over original and $300 under latest revision.
+### CD-015: No carryforward
 
-**Carryforward:** Resolved by **CD-015: No automatic carryforward**.
+**Decision:** Each budget year stands independently.
 
-### CD-015: No annual budget carryforward
+**Requirements and constraints**
+- Unused allocations do not carry forward; overruns do not reduce next-year budgets.
+- Budget authorization is not cash reserved in an account.
 
-**Decision:** Annual budgets are independent; no automatic carryforward of unused amounts or overruns.
 
-**Requirements**
-- Unused budget authority expires at year-end.
-- Budget overruns do not reduce next year's budget.
-- Users may consider previous results when setting the next year's amounts.
-- Historical budget performance remains reportable.
+### CD-016: Controlled editing
 
-**Business rules**
-- **BR-015-01:** Allocations apply to their designated year.
-- **BR-015-02:** Unused allocations do not carry forward.
-- **BR-015-03:** Deficits do not carry forward.
-- **BR-015-04:** Each year is budgeted independently.
-- **BR-015-05:** Prior-year results remain available.
+**Decision:** Allow corrections with significant change history and reconciliation safeguards.
 
-**Distinction:** Unused budget authorization is not money held in a bank account.
+**Requirements and constraints**
+- Preserve old/new values, timestamps, and source information.
+- Do not reject legitimate same-date, same-amount checks automatically.
+- Financial corrections update affected reports and reconciliation status.
 
-### CD-016: Controlled editing with change history
 
-**Decision:** Users may correct financial records, but significant changes are traceable and reconciled items receive additional protection.
+### CD-017: Backup and recovery
 
-**Requirements**
-- Permit transaction edits and corrections without duplicating financial activity.
-- Record significant changes to amount, date, category, account, links, and deletion state.
-- Preserve previous and new values, change timestamp, and reason when applicable.
-- Warn before modifying reconciled records and identify affected reconciliations.
-- Flag potential duplicate imports for review rather than automatically rejecting legitimate same-day, same-amount items.
-- Ordinarily exclude deleted records from active calculations while retaining recoverable history when practical.
+**Decision:** Manual backup, restore, and independent export.
 
-**Business rules**
-- **BR-016-01:** Significant changes are traceable.
-- **BR-016-02:** Prior audited values are preserved.
-- **BR-016-03:** Reconciled transactions receive additional protection.
-- **BR-016-04:** Corrections update all affected reports consistently.
-- **BR-016-05:** Potential duplicates require review, not silent rejection.
-- **BR-016-06:** Matching dates and amounts alone do not prove duplication.
-- **BR-016-07:** Deleted records remain recoverable when practical.
-- **BR-016-08:** Integrity rules apply to all entry sources.
+**Requirements and constraints**
+- Backup all financial records and relationships consistently.
+- Restore replaces rather than merges, with validation and atomic failure protection.
+- Version-aware restoration per SV-007; automatic backups deferred.
 
-### CD-017: Manual backup and restore
 
-**Decision:** Initial release supports user-initiated backup, restore, and independent export. Automatic backups are deferred.
+### CD-018: Dashboard-centered UX
 
-**Requirements**
-- Allow a user-selected backup destination.
-- Back up all information necessary to restore financial records.
-- Confirm backup success or failure.
-- Validate backups before restore; warn before replacing existing data.
-- Prevent partial restore failures from corrupting current data.
-- Export records in documented, accessible formats independently of backups.
+**Decision:** One main window, persistent navigation, and summary-to-detail drill-down.
 
-**Business rules**
-- **BR-017-01:** Backups are complete for restoration.
-- **BR-017-02:** Backup operations are consistent.
-- **BR-017-03:** Restore validates integrity first.
-- **BR-017-04:** Failed restores do not corrupt existing records.
-- **BR-017-05:** Replacing data requires explicit authorization.
-- **BR-017-06:** Export is independent of proprietary backup format.
+**Requirements and constraints**
+- Areas include Dashboard, Transactions, Budgets, Accounts, Investments, Assets & Liabilities, Reports, Settings.
+- Clearly distinguish editable from calculated and current from historical values.
 
-**Deferred:** Scheduled backups, retention, external/cloud backup integration, and automated verification.
-
-**Distinction:** A backup restores the application; an export makes records usable elsewhere.
-
-### CD-018: Dashboard-centered navigation
-
-**Decision:** Use one primary application window, a persistent sidebar, functional areas, and drill-down views.
-
-**Primary areas:** Dashboard, Transactions, Budgets, Accounts, Investments, Assets & Liabilities, Reports, Settings.
-
-**Requirements**
-- Dashboard is the default landing page.
-- Present net worth, assets, liabilities, cash, allocation, budgets, income/expenses, and trends.
-- Support navigation from summary to underlying details.
-- Clearly distinguish editable data from calculated values and current from historical values.
-
-**UX principles**
-- **UX-018-01:** Understanding takes priority over data entry.
-- **UX-018-02:** Navigation is consistent.
-- **UX-018-03:** Summaries support drill-down where practical.
-- **UX-018-04:** Users need not understand internal architecture.
-- **UX-018-05:** Calculations stay outside the UI.
-- **UX-018-06:** Editable and calculated values are distinct.
-- **UX-018-07:** Current and historical information are identified.
-
-**Deferred:** Custom dashboard layouts, saved views, alternate navigation, and web presentation.
 
 ### CD-019: Windows account security
 
-**Decision:** Initial release relies on Windows account and file security, without a separate Financial Tracker password or application-managed database encryption.
+**Decision:** Rely on Windows session/file security initially, without app login or app-managed database encryption.
 
-**Requirements**
-- Operate within the authenticated Windows session.
-- Store data in a user-protected application-data location.
-- Do not transmit financial records externally without an authorized feature.
-- Avoid unnecessary sensitive information in logs.
-- Treat backup and export files as sensitive.
+**Requirements and constraints**
+- Protect user data location and minimize sensitive logging.
+- Treat backup/export files as sensitive.
+- Reassess authentication and encryption before network access or automated connections.
 
-**Explicit limitations**
-- No separate application login, roles, or database encryption.
-- An unlocked authorized Windows session can access the application.
-- A copied, unencrypted database may be readable elsewhere.
-- Full-disk encryption, if configured, is an operating-system protection rather than an application feature.
 
-**Business rules**
-- **BR-019-01:** No separate login in initial release.
-- **BR-019-02:** Data is stored in a user-protected location.
-- **BR-019-03:** No unauthorized external transmission.
-- **BR-019-04:** Sensitive logs are minimized.
-- **BR-019-05:** Reassess security before network access or automated financial connections.
+## 3. Financial-model review resolutions
 
-**Deferred:** Database encryption, application authentication, auto-lock, encrypted backups, and multiuser permissions.
-
-## 2. Structured design review resolutions
-
-All six initial financial-model findings have been resolved. These resolutions supplement the established CD decisions and are binding conceptual rules.
-
-| Finding | Approved resolution | Status |
+| ID | Resolution | Key rules |
 |---|---|---|
-| FIN-001 | Transaction-derived balances for transaction-based accounts | Resolved |
-| FIN-002 | Latest valuation on or before report date | Resolved |
-| FIN-003 | Holdings plus uninvested cash determine investment account value | Resolved |
-| FIN-004 | Both accounts exist for internal transfers; manual entry creates both sides | Resolved |
-| FIN-005 | Transaction date controls budget reporting | Resolved |
-| FIN-006 | Preserve historical category structure | Resolved |
+| FIN-001 | Transaction-derived account balances | Opening balance/date plus subsequent transactions; institution balance is reconciliation reference, not automatic override. |
+| FIN-002 | Prior historical valuation | Use latest effective valuation on or before reporting date; never future valuation or invented interpolation. |
+| FIN-003 | Holdings-based investment valuation | Sum holding values and uninvested cash exactly once; reported institution totals are verification references. |
+| FIN-004 | Linked internal transfers | Both accounts must exist; manual transfer creates both entries atomically; imported counterpart is matched or pending. |
+| FIN-005 | Transaction date for reporting | Transaction date determines budget period; posting date retained when available for reconciliation. |
+| FIN-006 | Historical category hierarchy | Reports retain category hierarchy applicable to budget year, independent of later changes. |
 
-### FIN-001: Transaction-derived account balances
+**Clarification:** FIN-003's former suggestion of manual-only holding quantities is superseded by SV-002 and CDR-001. Basic purchase/sale activity maintains quantities after an opening position.
 
-**Decision:** For transaction-based accounts, calculate the authoritative balance from an opening balance and subsequent recorded transactions. Institution-reported balances are reconciliation references.
+## 4. Scenario validation outcomes
 
-**Business rules**
-- **BR-FIN-001-01:** Transaction-derived balances are authoritative for transaction-based accounts.
-- **BR-FIN-001-02:** Each such account has an opening balance and effective starting date.
-- **BR-FIN-001-03:** Transactions preceding the opening balance date are not counted again.
-- **BR-FIN-001-04:** Reported balances are comparison references, not automatic replacements.
-- **BR-FIN-001-05:** Historical corrections recalculate affected balances.
-- **BR-FIN-001-06:** Discrepancies are shown without automatically creating adjustments.
-
-**Example:** $10,000 opening balance + $5,000 deposits − $3,000 withdrawals = **$12,000 calculated**. A bank-reported $11,800 balance produces a **$200 discrepancy**, not an automatic override.
-
-**Qualification:** Market-valued investment accounts are addressed separately in FIN-003.
-
-### FIN-002: Historical asset valuation selection
-
-**Decision:** For a historical reporting date, use the most recent recorded valuation whose effective date is on or before that date.
-
-**Business rules**
-- **BR-FIN-002-01:** Select by valuation effective date.
-- **BR-FIN-002-02:** Latest eligible prior valuation is authoritative.
-- **BR-FIN-002-03:** Never use a future-effective valuation for an earlier report.
-- **BR-FIN-002-04:** Show underlying valuation dates.
-- **BR-FIN-002-05:** Flag assets without an eligible valuation as incomplete.
-- **BR-FIN-002-06:** Identify stale valuations without inventing estimates.
-
-**Example:** A home valued at $650,000 on January 1 and $675,000 on July 1 uses $650,000 for an April 30 historical report. No interpolation.
-
-### FIN-003: Holdings-based investment account valuation
-
-**Decision:** Investment account value is the sum of recorded holding values and uninvested cash. Institution-reported account totals are verification references.
-
-**Business rules**
-- **BR-FIN-003-01:** Sum holdings and uninvested cash.
-- **BR-FIN-003-02:** Calculate holdings from recorded quantities and applicable unit values.
-- **BR-FIN-003-03:** Count uninvested cash exactly once.
-- **BR-FIN-003-04:** Institution totals are not authoritative overrides.
-- **BR-FIN-003-05:** Show valuation discrepancies.
-- **BR-FIN-003-06:** Do not add account totals again to underlying holdings in net worth.
-- **BR-FIN-003-07:** Historical holding valuations follow FIN-002.
-
-**Example:** $225,000 holdings + $20,000 cash = **$245,000 calculated account value**. A $250,000 reported total creates a visible **$5,000 difference**.
-
-**Initial-scope assumption for scenario validation:** Holding quantities may be maintained manually; comprehensive transaction-derived position accounting remains deferred under CD-006.
-
-### FIN-004: Internal transfer integrity and automatic counterpart creation
-
-**Decision:** A completed internal transfer requires two existing Financial Tracker accounts. A manually entered transfer automatically creates both linked account transactions.
-
-**Requirements**
-- Treat the two account entries as one linked financial event.
-- Do not count completed internal transfers as income or expenses.
-- Keep net worth unchanged by the transfer itself.
-- When importing, match existing counterpart transactions or leave a potential transfer pending review rather than blindly creating duplicates.
-- Classify payments to external parties by financial purpose; not every external payment is an expense (for example, mortgage principal).
-
-**Business rules**
-- **BR-FIN-004-01:** Both accounts must exist for a completed internal transfer.
-- **BR-FIN-004-02:** Both entries represent the same event.
-- **BR-FIN-004-03:** Manual transfer entry creates both linked transactions.
-- **BR-FIN-004-04:** Both entries are created atomically, or neither is created.
-- **BR-FIN-004-05:** Internal transfers do not affect budget income or expense.
-- **BR-FIN-004-06:** Internal transfers alone do not change consolidated net worth.
-- **BR-FIN-004-07:** Imported counterparts are matched or explicitly resolved without duplication.
-- **BR-FIN-004-08:** Corrections preserve both sides' consistency.
-- **BR-FIN-004-09:** Deletion or reversal addresses both sides.
-
-**Example:** A $5,000 checking-to-savings transfer creates −$5,000 in checking and +$5,000 in savings, with $0 net-worth and budget impact.
-
-**Credit card payments:** Link checking withdrawal and card liability reduction; the original purchases, not the payment, are expenses.
-
-### FIN-005: Transaction date determines reporting period
-
-**Decision:** Use the date financial activity occurred for budgeting and income/expense reports. Preserve posting date when available for matching and reconciliation.
-
-**Business rules**
-- **BR-FIN-005-01:** Transaction date controls budget period.
-- **BR-FIN-005-02:** Preserve posting date when available.
-- **BR-FIN-005-03:** Posting date does not automatically replace transaction date.
-- **BR-FIN-005-04:** Budget and spending reports use a consistent date basis.
-- **BR-FIN-005-05:** Changing transaction date updates affected budget periods.
-- **BR-FIN-005-06:** Changes to reconciled transactions follow CD-016.
-
-**Example:** A grocery purchase on December 30, 2026, posting January 2, 2027, belongs to the **2026** budget.
-
-**Import fallback:** If a file provides only one date, initially use that as transaction date, preserve its provenance, and allow correction.
-
-### FIN-006: Preserve historical category organization
-
-**Decision:** Historical budget reports use the category hierarchy applicable to the historical period, not a subsequently reorganized hierarchy.
-
-**Business rules**
-- **BR-FIN-006-01:** Historical reports use their period's hierarchy.
-- **BR-FIN-006-02:** Reorganization does not silently rewrite past budget structures.
-- **BR-FIN-006-03:** Preserve prior category relationships.
-- **BR-FIN-006-04:** Category identities remain stable across changes.
-- **BR-FIN-006-05:** Budget versions retain associated category structures.
-- **BR-FIN-006-06:** Do not automatically substitute current hierarchy into historical reports.
-
-**Example:** If Home Insurance was under Housing in 2026 and moved to Insurance in 2027, the 2026 budget still shows it under Housing.
-
-## 3. Documentation review corrections
-
-| Finding | Correction | Status in this file |
+| ID | Scenario | Status |
 |---|---|---|
-| DOC-001 | Remove duplicated CD-015 | Corrected |
-| DOC-002 | Restore CD-016: Controlled Editing with Change History | Corrected |
-| DOC-003 | Replace CD-014's undecided carryforward note with CD-015 reference | Corrected |
+| SV-001 | Credit card purchase and payment | Conceptually passed |
+| SV-002 | Investment transfer, purchase, sale, and fees | Conceptually passed |
+| SV-003 | Historical net worth and mortgage | Conceptually passed |
+| SV-004 | Budget revisions and category changes | Conceptually passed |
+| SV-005 | CSV imports, duplicates, and errors | Conceptually passed |
+| SV-006 | Reconciliation and corrections | Conceptually passed |
+| SV-007 | Backup, restore, and export | Conceptually passed |
 
-## 4. Deferred capabilities and project boundaries
 
-**Deferred, not initial-release requirements:**
-- Automated financial institution connections and electronic bill payment.
-- Automated market valuations and imported valuation feeds.
-- Comprehensive portfolio accounting, tax lots, and investment performance analytics.
-- Forecasting, retirement modeling, and scenario analysis.
-- Automated reconciliation and backups.
-- Network/web deployment and the additional security it requires.
-- Application-specific login, database encryption, and multiuser roles.
-- Multi-currency handling and extensive dashboard customization.
+### SV-001: Credit card balance representation
 
-**Outside the intended product scope:** A business accounting replacement with general ledger, payroll, invoicing, or accounts payable/receivable.
+**Decision:** Display outstanding credit card debt as a positive liability amount (Option B).
 
-## 5. Remaining validation work
+**Requirements and constraints**
+- BR-SV-001-01–06: Purchases increase debt and expense actuals; payments reduce cash and debt without a second expense.
+- Overpayment credit balances are assets in consolidated reporting, not negative debt.
+- Internal signed storage representation is a detailed-design choice.
 
-These are **scenario tests and implementation-detail questions**, not changes to approved decisions:
 
-1. **Credit card purchase and payment:** Confirm one budget expense, linked payment entries, correct liability and net worth.
-2. **Checking-to-brokerage transfer and investment purchase:** Confirm cash movement, holdings updates, and no duplicate net worth.
-3. **Historical net worth:** Confirm opening dates, mortgage-servicer continuity, prior valuations, and completeness indicators.
-4. **Budget revision and category move:** Confirm version comparisons and historical hierarchy preservation.
-5. **Import matching:** Confirm legitimate same-day, same-amount checks survive duplicate review; unmatched transfers remain reviewable.
-6. **Reconciliation and corrections:** Confirm audit history and impact on previously reconciled periods.
-7. **Backup/restore:** Confirm complete, consistent restoration and separate accessible export.
+### SV-002: Investment activity
 
-**Open details for later specification:** How manually maintained holding quantities are dated and corrected; how stale a valuation may be before a warning; how transaction and posting dates interact with statement reconciliation; and the exact treatment of a pending imported transfer in provisional reports.
+**Decision:** Automatically update holdings on basic purchases/sales (Option B); fees are expenses (Option A).
 
-## 6. Design readiness
+**Requirements and constraints**
+- BR-SV-002-01–08: Purchases/sales update brokerage cash and quantities atomically; principal is not ordinary income/expense; no double-counting.
+- BR-SV-002-09–13: Fees are separately categorized expenses, not additions to market value; corrections update cash, holdings, and fees.
+- Market prices remain manually recorded and independent of acquisition amount.
 
-**Current state:** Foundational conceptual decisions established and initial FIN-001 through FIN-006 review findings resolved. Documentation corrections incorporated. **Scenario-based validation remains before final conceptual design approval and detailed design.**
 
----
+### SV-003: Historical net worth
 
-*Financial Tracker 1.0: understanding our financial position through consistent, explainable financial records.*
+**Decision:** Use date-appropriate holding quantities and hybrid mortgage balance tracking (Option C).
+
+**Requirements and constraints**
+- SV-003-01: Historical quantities equal opening quantities plus purchases minus sales through report date.
+- BR-SV-003-01–08: Mortgage persists across servicers; principal derives from opening balance and activity, supplemented by verified checkpoints with dates/sources.
+- Do not invent payments or conceal incomplete history.
+
+
+### SV-004: Budget revisions and hierarchy
+
+**Decision:** Full-year budget revisions (Option A) and one category hierarchy per budget year (Option A).
+
+**Requirements and constraints**
+- BR-SV-004-01–06: Preserve original and revised versions, monthly totals, and unchanged actuals.
+- BR-SV-004-07–12: Preserve annual category structure and stable identities; hierarchy reorganizations apply next budget year.
+- No carryforward per CD-015.
+
+
+### SV-005: Import history and partial errors
+
+**Decision:** Import history with transaction-level matching (Option B), and partial import with explicit review (Option B).
+
+**Requirements and constraints**
+- BR-SV-005-01–09: Persistent import identities, source associations, review decisions, and duplicate detection using available identifiers/check numbers rather than date/amount alone.
+- BR-SV-005-10–17: Validate each record; allow valid records to be approved while invalid records remain excluded and reviewable.
+- Never silently fabricate missing data or duplicate accepted transactions on reimport.
+
+
+### SV-006: Reconciled corrections
+
+**Decision:** Reopen affected reconciliations for financial changes (Option B).
+
+**Requirements and constraints**
+- BR-SV-006-01–08: Warn, preserve original reconciliation results, reopen impacted records, and require completion again.
+- Nonfinancial category/description edits do not reopen reconciliation unless financial validity is affected.
+- Linked corrections preserve both accounts.
+
+
+### SV-007: Restore behavior and compatibility
+
+**Decision:** Complete replacement restore (Option A) and version-aware backup compatibility (Option B).
+
+**Requirements and constraints**
+- BR-SV-007-01–07: Validate backup, obtain authorization, replace entire dataset atomically, never merge; preserve existing data if restore fails.
+- BR-SV-007-08–14: Identify application/data-format versions, convert supported older backups, reject unsupported ones safely, and explain incompatibility.
+- Export remains independent of full application backup.
+
+
+## 5. Cross-decision consistency review
+
+**Review outcome:** All six substantive findings resolved. CDR-007 (backup compatibility) is covered by SV-007; CDR-008 (backup security) is covered by CD-017/CD-019; CDR-009 (investment accounting boundary) is clarified by CD-006/SV-002/CDR-001.
+
+| ID | Approved resolution | Status |
+|---|---|---|
+| CDR-001 | Opening holdings with subsequent transactions, Option B | Resolved |
+| CDR-002 | Explicit mortgage checkpoint acceptance, Option B | Resolved |
+| CDR-003 | Pending imported transfers and incomplete reporting, Option B | Resolved |
+| CDR-004 | Reopen only financially affected reconciliations, Option C | Resolved |
+| CDR-005 | Create categories immediately, budget inclusion deferred, Option A | Resolved |
+| CDR-006 | Simple stale valuation warning, Option A | Resolved |
+
+
+### CDR-001: Opening investment holdings
+
+**Decision:** Establish opening quantities and brokerage cash at a known effective date, then maintain via purchases and sales (Option B).
+
+**Requirements and constraints**
+- BR-CDR-001-01: Allow opening quantity and date.
+- BR-CDR-001-02: Do not require complete earlier trade history.
+- BR-CDR-001-03: Subsequent purchases and sales update quantities.
+- BR-CDR-001-04: Historical quantities use opening position and activity through reporting date.
+- BR-CDR-001-05: Do not recount pre-opening trades.
+- BR-CDR-001-06: Opening positions are not budget income/expenses.
+- BR-CDR-001-07: Mark earlier unsupported history incomplete.
+
+
+### CDR-002: Mortgage checkpoint discrepancy
+
+**Decision:** Show calculated and verified principal, require explicit acceptance, preserve discrepancy and old calculation, then use accepted checkpoint as a new baseline (Option B).
+
+**Requirements and constraints**
+- BR-CDR-002-01: Record effective date and source.
+- BR-CDR-002-02: Display differences.
+- BR-CDR-002-03: Require explicit authorization.
+- BR-CDR-002-04: Preserve original balance and discrepancy.
+- BR-CDR-002-05: Accepted checkpoint starts subsequent calculations.
+- BR-CDR-002-06: No fictional income, expense, or adjustment.
+- BR-CDR-002-07: Do not silently rewrite earlier history.
+- BR-CDR-002-08: Record acceptance in change history.
+
+
+### CDR-003: Pending imported transfers
+
+**Decision:** Record known account activity while leaving unmatched counterpart pending and consolidated reporting potentially incomplete (Option B).
+
+**Requirements and constraints**
+- BR-CDR-003-01: Imported transaction may be pending transfer.
+- BR-CDR-003-02: Known transaction affects its account balance.
+- BR-CDR-003-03: Do not automatically invent counterpart.
+- BR-CDR-003-04: Exclude pending transfer from ordinary budget income/expense pending review.
+- BR-CDR-003-05: Flag potential net worth incompleteness.
+- BR-CDR-003-06: Complete only when both sides linked.
+- BR-CDR-003-07: Do not duplicate activity on completion.
+- BR-CDR-003-08: Preserve import and matching history.
+
+
+### CDR-004: Reconciliation dependencies
+
+**Decision:** Reopen only reconciliations whose financial validity is affected by an approved correction (Option C).
+
+**Requirements and constraints**
+- BR-CDR-004-01: Evaluate corrections against reconciliations.
+- BR-CDR-004-02: Reopen financially affected reconciliations.
+- BR-CDR-004-03: Leave unaffected reconciliations completed.
+- BR-CDR-004-04: Evaluate dependent later periods.
+- BR-CDR-004-05: Check both accounts for linked events.
+- BR-CDR-004-06: Preserve original reconciliation history.
+- BR-CDR-004-07: Reopened items require completion again.
+- BR-CDR-004-08: Update affected balances and reports.
+
+
+### CDR-005: Midyear category creation
+
+**Decision:** Allow new transaction categories immediately but do not automatically alter current-year budget hierarchy (Option A).
+
+**Requirements and constraints**
+- BR-CDR-005-01: Create categories at any time.
+- BR-CDR-005-02: Use immediately for categorization.
+- BR-CDR-005-03: Do not automatically modify current-year budget structure.
+- BR-CDR-005-04: Include unbudgeted activity in income/expense reporting.
+- BR-CDR-005-05: Distinguish unbudgeted spending.
+- BR-CDR-005-06: May include in following budget year.
+- BR-CDR-005-07: Preserve historical hierarchy and identities.
+
+
+### CDR-006: Stale historical valuations
+
+**Decision:** Use most recent eligible valuation with date and a simple age-based stale warning (Option A).
+
+**Requirements and constraints**
+- BR-CDR-006-01: Follow FIN-002.
+- BR-CDR-006-02: Show effective date.
+- BR-CDR-006-03: Warn beyond applicable freshness threshold.
+- BR-CDR-006-04: Keep stale values eligible for net worth.
+- BR-CDR-006-05: Flag missing eligible valuations.
+- BR-CDR-006-06: Do not invent replacement estimates.
+- BR-CDR-006-07: Distinguish missing from stale information.
+- Specific age thresholds belong to detailed design.
+
+
+## 6. Initial release boundaries
+
+**Included:** Local Windows application; individual/joint ownership; accounts and historical balances; CSV imports and manual entry; linked transfers and split categorization; annual versioned budgets; basic holding purchases/sales; manual valuations; mortgage checkpoints; reconciliation and change history; dashboards; manual backup, restore, and export.
+
+**Deferred:** Automated bank/brokerage connections, bill payment, market feeds, automated backups/reconciliation, comprehensive portfolio accounting (tax lots, cost basis, gains, performance), forecasting and retirement modeling, cloud/web hosting, application-specific authentication and database encryption, multi-currency.
+
+**Excluded:** Business general ledger, payroll, invoices, accounts payable/receivable, and replacement of business accounting software.
+
+## 7. Detailed-design handoff and change control
+
+The conceptual baseline is approved. Detailed design must define, without changing approved behavior:
+
+1. Data model and financial event identities, including linked transfers and holding updates.
+2. Import formats, review workflow, provenance, and duplicate matching mechanics.
+3. Historical quantity calculation and opening holdings.
+4. Mortgage checkpoint baseline and discrepancy audit representation.
+5. Reconciliation dependency evaluation and correction workflow.
+6. Category reporting for unbudgeted midyear additions.
+7. Stale valuation thresholds and display behavior.
+8. Backup integrity, supported format conversions, and safe replacement mechanics.
+9. UI architecture, storage, security, and testing strategy.
+
+**Change-control rule:** Any proposed change to an approved financial behavior must identify affected CD, FIN, SV, and CDR decisions, explain the rationale, and be approved before implementation. Technical choices may be made during detailed design provided they preserve these rules.
+
+## 8. Baseline approval statement
+
+> **Conceptual Design Status: APPROVED, Version 1.0**  
+> Financial Tracker 1.0 has completed its foundational conceptual design, financial-model review, scenario-based validation, and cross-decision consistency review. The approved baseline establishes intended behavior, financial integrity requirements, functional boundaries, and architectural principles. Detailed design may proceed subject to consistency with this baseline.
+
+*This is a conceptual baseline, not evidence that executable software has been implemented or tested.*
