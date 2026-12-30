@@ -1,8 +1,7 @@
-﻿<Application x:Class="FinancialTracker.Wpf.App"
+<Application x:Class="FinancialTracker.Wpf.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:FinancialTracker.Wpf"
-             StartupUri="MainWindow.xaml">
+             xmlns:local="clr-namespace:FinancialTracker.Wpf">
     <Application.Resources>
          
     </Application.Resources>
