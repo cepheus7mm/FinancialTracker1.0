@@ -1,0 +1,15 @@
+# Visual Studio temporary files
+.vs/
+
+# Build output
+bin/
+obj/
+
+# User-specific Visual Studio settings
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test results
+TestResults/

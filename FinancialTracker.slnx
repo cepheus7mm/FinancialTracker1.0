@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FinancialTracker.Application/FinancialTracker.Application.csproj" />
+    <Project Path="src/FinancialTracker.Domain/FinancialTracker.Domain.csproj" />
+    <Project Path="src/FinancialTracker.Infrastructure/FinancialTracker.Infrastructure.csproj" />
+    <Project Path="src/FinancialTracker.Wpf/FinancialTracker.Wpf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FinancialTracker.Application.Tests/FinancialTracker.Application.Tests.csproj" />
+    <Project Path="tests/FinancialTracker.Domain.Tests/FinancialTracker.Domain.Tests.csproj" />
+    <Project Path="tests/FinancialTracker.Infrastructure.Tests/FinancialTracker.Infrastructure.Tests.csproj" />
+    <Project Path="tests/FinancialTracker.Wpf.Tests/FinancialTracker.Wpf.Tests.csproj" />
+  </Folder>
+</Solution>
