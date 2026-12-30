@@ -48,4 +48,22 @@ public sealed class WpfInfrastructureTests
 
         Assert.AreEqual("Financial Tracker 1.0", window.Title);
     }
+
+    /// <summary>
+    /// Verifies registered services pass build-time scope and dependency validation.
+    /// </summary>
+    [TestMethod]
+    public void RegistrationsPassProviderValidation()
+    {
+        var services = new ServiceCollection();
+        services.AddFinancialTrackerWpf();
+
+        using var provider = services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateScopes = true,
+            ValidateOnBuild = true,
+        });
+
+        Assert.IsNotNull(provider.GetRequiredService<MainWindow>());
+    }
 }
