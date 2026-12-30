@@ -164,6 +164,7 @@ public sealed class AsyncRelayCommand : ViewModelBase, ICommand
         if (IsExecuting)
         {
             cancellationTokenSource?.Cancel();
+            IsExecuting = false;
         }
     }
 
