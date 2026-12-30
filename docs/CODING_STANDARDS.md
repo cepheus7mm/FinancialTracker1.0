@@ -1,6 +1,6 @@
 # Software Engineering & Coding Standards
 
-# Document ID: SES-001   |   Version: 1.0 Draft   |   Date: December 29, 2026
+# Document ID: SES-001   |   Version: 1.0  |   Date: December 29, 2026
 
 Status: Proposed for approval. Applies to all new and modified application code, including AI-generated code.
 
@@ -124,4 +124,4 @@ This document is a proposed baseline; numeric complexity limits are review trigg
 
 ## Approval record
 
-Owner: Project owner     Decision: Pending     Approved version/date: __________________
+Owner: Project owner     Decision: Approved     Approved version/date: 1.0 / 12-30-2026
