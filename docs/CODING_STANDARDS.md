@@ -2,7 +2,7 @@
 
 # Document ID: SES-001   |   Version: 1.0  |   Date: December 29, 2026
 
-Status: Proposed for approval. Applies to all new and modified application code, including AI-generated code.
+Status: Approved. Applies to all new and modified application code, including AI-generated code.
 
 ## 1. Purpose and authority
 
@@ -120,8 +120,8 @@ The project owner approves this baseline and any exceptions. Exceptions SHALL id
 
 Language-specific conventions, formatter/analyzer configurations, testing framework, and CI thresholds SHALL be documented in an implementation appendix once the technology stack is selected.
 
-This document is a proposed baseline; numeric complexity limits are review triggers pending team calibration.
+This document is an approved baseline; numeric complexity limits are review triggers pending team calibration.
 
 ## Approval record
 
-Owner: Project owner     Decision: Approved     Approved version/date: 1.0 / 12-30-2026
+Owner: Project owner     Decision: Approved     Approved version/date: 1.0 / December 29, 2026
