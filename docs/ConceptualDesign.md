@@ -567,10 +567,70 @@ These are **scenario tests and implementation-detail questions**, not changes to
 
 **Open details for later specification:** How manually maintained holding quantities are dated and corrected; how stale a valuation may be before a warning; how transaction and posting dates interact with statement reconciliation; and the exact treatment of a pending imported transfer in provisional reports.
 
-## 6. Design readiness
+## 6. Approved amendment: Transaction reference/check numbers
+
+**Approval status:** Established (approved December 2026).  
+**Purpose:** Preserve optional check and institution reference identifiers and improve duplicate-review accuracy without silently discarding legitimate transactions.  
+**Applies to:** CD-004 (imports), CD-010 (transactions), CD-016 (corrections), and the Transactions user interface.
+
+### 6.1 Transaction reference requirements
+
+| ID | Approved functional requirement |
+|---|---|
+| **FRD-TXN-001** | The application shall support an optional reference number for each financial transaction. |
+| **FRD-TXN-002** | Reference numbers shall support numeric and alphanumeric values, including leading zeros. |
+| **FRD-TXN-003** | Users shall be able to enter, view, and modify transaction reference numbers. |
+| **FRD-TXN-004** | Reference numbers shall not be required for transaction creation or validation. |
+| **FRD-TXN-005** | Reference numbers shall not be required to be unique across transactions or accounts. |
+
+### 6.2 Import and duplicate-detection requirements
+
+| ID | Approved functional requirement |
+|---|---|
+| **FRD-IMP-001** | CSV import shall support reference numbers when provided by the financial institution. |
+| **FRD-IMP-002** | Duplicate detection shall consider available reference numbers when evaluating potential duplicates. |
+| **FRD-IMP-003** | Transactions with identical dates and amounts but different reference numbers shall not be automatically rejected as duplicates. |
+| **FRD-IMP-004** | Missing reference numbers shall not independently establish that transactions are duplicates. |
+| **FRD-IMP-005** | The application shall preserve original imported reference numbers when users subsequently modify transaction information. |
+| **FRD-IMP-006** | Ambiguous duplicate matches shall be presented for user review rather than automatically discarded. |
+
+### 6.3 User interface requirement
+
+| ID | Approved functional requirement |
+|---|---|
+| **FRD-UI-001** | The transaction interface shall provide an optional field labeled **Reference / Check Number**, available when creating, editing, viewing, and reviewing imported transactions. |
+
+### 6.4 Acceptance scenarios
+
+**A. Distinct physical checks:** Two checks in the same account on December 15 for $250, with reference numbers `1025` and `1026`, shall both be retained; matching dates and amounts must not cause automatic rejection.
+
+**B. No reference number:** A CSV transaction without a reference number remains valid. Duplicate detection considers other available information, and absence of a reference alone does not prove duplication.
+
+**C. Corrected imported reference:** An imported check with reference `001025` may be edited to display `1025`. The original imported reference remains available in import provenance, and reimport does not silently overwrite the correction.
+
+**D. Potential duplicate:** Two imported records matching account, date, amount, and reference number may be flagged for review, but neither is automatically discarded solely because those fields match.
+
+### 6.5 HLD traceability
+
+| FRD requirement group | Proposed HLD mapping |
+|---|---|
+| FRD-TXN-001 through FRD-TXN-005 | HLD-TXN-033 through HLD-TXN-035 |
+| FRD-IMP-001 through FRD-IMP-006 | HLD-IMP-001 through HLD-IMP-004 |
+| FRD-UI-001 | Transaction presentation design (pending) |
+
+**Traceability note:** These HLD identifiers remain proposed until separately approved. The FRD requirements above are approved.
+
+## 7. Design readiness
 
 **Current state:** Foundational conceptual decisions established and initial FIN-001 through FIN-006 review findings resolved. Documentation corrections incorporated. **Scenario-based validation remains before final conceptual design approval and detailed design.**
 
 ---
 
 *Financial Tracker 1.0: understanding our financial position through consistent, explainable financial records.*
+
+
+## Revision history
+
+| Revision | Change | Status |
+|---|---|---|
+| Reference/check number amendment | Added FRD-TXN-001–005, FRD-IMP-001–006, FRD-UI-001, acceptance scenarios, and HLD traceability. Existing requirements preserved. | Approved |
