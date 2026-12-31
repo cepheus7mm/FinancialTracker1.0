@@ -567,10 +567,175 @@ These are **scenario tests and implementation-detail questions**, not changes to
 
 **Open details for later specification:** How manually maintained holding quantities are dated and corrected; how stale a valuation may be before a warning; how transaction and posting dates interact with statement reconciliation; and the exact treatment of a pending imported transfer in provisional reports.
 
-## 6. Design readiness
+## 6. Approved amendment: Transaction reference/check numbers
+
+**Approval status:** Established (approved December 2026).  
+**Purpose:** Preserve optional check and institution reference identifiers and improve duplicate-review accuracy without silently discarding legitimate transactions.  
+**Applies to:** CD-004 (imports), CD-010 (transactions), CD-016 (corrections), and the Transactions user interface.
+
+### 6.1 Transaction reference requirements
+
+| ID | Approved functional requirement |
+|---|---|
+| **FRD-TXN-001** | The application shall support an optional reference number for each financial transaction. |
+| **FRD-TXN-002** | Reference numbers shall support numeric and alphanumeric values, including leading zeros. |
+| **FRD-TXN-003** | Users shall be able to enter, view, and modify transaction reference numbers. |
+| **FRD-TXN-004** | Reference numbers shall not be required for transaction creation or validation. |
+| **FRD-TXN-005** | Reference numbers shall not be required to be unique across transactions or accounts. |
+
+### 6.2 Import and duplicate-detection requirements
+
+| ID | Approved functional requirement |
+|---|---|
+| **FRD-IMP-001** | CSV import shall support reference numbers when provided by the financial institution. |
+| **FRD-IMP-002** | Duplicate detection shall consider available reference numbers when evaluating potential duplicates. |
+| **FRD-IMP-003** | Transactions with identical dates and amounts but different reference numbers shall not be automatically rejected as duplicates. |
+| **FRD-IMP-004** | Missing reference numbers shall not independently establish that transactions are duplicates. |
+| **FRD-IMP-005** | The application shall preserve original imported reference numbers when users subsequently modify transaction information. |
+| **FRD-IMP-006** | Ambiguous duplicate matches shall be presented for user review rather than automatically discarded. |
+
+### 6.3 User interface requirement
+
+| ID | Approved functional requirement |
+|---|---|
+| **FRD-UI-001** | The transaction interface shall provide an optional field labeled **Reference / Check Number**, available when creating, editing, viewing, and reviewing imported transactions. |
+
+
+### 6.4 Acceptance scenarios
+
+**A. Distinct physical checks:** Two checks in the same account on December 15 for $250, with reference numbers `1025` and `1026`, shall both be retained; matching dates and amounts must not cause automatic rejection.
+
+**B. No reference number:** A CSV transaction without a reference number remains valid. Duplicate detection considers other available information, and absence of a reference alone does not prove duplication.
+
+**C. Corrected imported reference:** An imported check with reference `001025` may be edited to display `1025`. The original imported reference remains available in import provenance, and reimport does not silently overwrite the correction.
+
+**D. Potential duplicate:** Two imported records matching account, date, amount, and reference number may be flagged for review, but neither is automatically discarded solely because those fields match.
+
+## 6.5 User Interface Preferences and Display Scaling
+
+**Status:** Approved
+**Related HLD Requirements:** HLD-UI-001 through HLD-UI-026
+
+### Appearance and Theme Selection
+
+| ID | Requirement |
+|---|---|
+| FRD-UI-002 | The application shall provide three appearance modes: Light, Dark, and System. |
+| FRD-UI-003 | When System mode is selected, the application shall follow the operating system's application theme preference. |
+| FRD-UI-004 | The selected appearance mode shall persist between application sessions. |
+| FRD-UI-005 | Users shall be able to change the appearance mode without restarting the application. |
+
+### List Zoom
+
+| ID | Requirement |
+|---|---|
+| FRD-UI-006 | Data-oriented lists shall support zooming through Ctrl + Mouse Wheel. |
+| FRD-UI-007 | Mouse-wheel scrolling without Ctrl shall continue to scroll the list normally. |
+| FRD-UI-008 | Users shall be able to reset a list's zoom level to its default value using Ctrl + 0 when the list has focus. |
+| FRD-UI-009 | Zoom preferences shall persist independently for each major list between application sessions. |
+
+#### List Zoom Behavior
+
+1. Ctrl + Mouse Wheel Up shall increase the list's display scale.
+2. Ctrl + Mouse Wheel Down shall decrease the list's display scale.
+3. Zooming shall affect list text, row dimensions, column headers, and associated spacing.
+4. Zooming shall not change the application's overall display scale.
+5. Zoom levels shall be constrained to a range of 70% to 200%, using 10-percentage-point increments, with the default level of 100% also available.
+6. Zooming shall preserve the list's data, selection, and normal scrolling behavior.
+
+### Windows Display Scaling
+
+| ID | Requirement |
+|---|---|
+| FRD-UI-010 | The application shall support Windows display scaling, including 100%, 125%, 150%, and 200%. |
+| FRD-UI-011 | The application shall remain readable and usable when moved between monitors with different display scaling settings. |
+
+#### Display Scaling Behavior
+
+1. Application text and controls shall scale appropriately with Windows display settings.
+2. Controls, labels, and data shall not become clipped or inaccessible solely because of display scaling.
+3. List zoom shall operate independently of Windows display scaling.
+4. Users shall not be required to restart the application when moving between monitors with different scaling settings.
+
+### 6.6 Acceptance Scenarios
+
+**Scenario UI-01: Theme Persistence**
+
+Given a user selects Dark mode and closes the application,
+when the application is restarted,
+then Dark mode shall remain selected and applied.
+
+**Scenario UI-02: System Theme**
+
+Given System mode is selected,
+when the operating system changes its application theme preference,
+then Financial Tracker shall update its effective appearance accordingly.
+
+**Scenario UI-03: List Zoom**
+
+Given the Transaction Register is displayed,
+when the user holds Ctrl and scrolls the mouse wheel upward,
+then the list's display scale shall increase without changing the scale
+of other application components.
+
+**Scenario UI-04: Independent Zoom Preferences**
+
+Given the Transaction Register is set to 120% zoom and the Budget
+Categories list is set to 90%,
+when the application is restarted,
+then each list shall retain its previously selected zoom level.
+
+**Scenario UI-05: Zoom Reset**
+
+Given a list is displayed at a nondefault zoom level,
+when the user presses Ctrl + 0 while the list has focus,
+then its zoom level shall return to 100%.
+
+**Scenario UI-06: Windows Display Scaling**
+
+Given Financial Tracker is running on a 4K monitor configured for
+150% Windows scaling,
+when the user navigates between application screens,
+then text, controls, and data shall remain readable and accessible.
+
+**Scenario UI-07: Mixed-DPI Monitors**
+
+Given Financial Tracker is running on a monitor configured for
+150% scaling,
+when the application window is moved to a monitor configured for
+100% scaling,
+then the interface shall adapt without clipping controls or
+requiring an application restart.
+
+### Revision History
+
+| Revision | Description | Status |
+|---|---|---|
+| UI Amendment 001 | Added appearance modes, theme persistence, list zoom, and Windows display scaling requirements. | Approved |
+
+
+### 6.7 HLD traceability
+
+| FRD requirement group | Proposed HLD mapping |
+|---|---|
+| FRD-TXN-001 through FRD-TXN-005 | HLD-TXN-033 through HLD-TXN-035 |
+| FRD-IMP-001 through FRD-IMP-006 | HLD-IMP-001 through HLD-IMP-004 |
+| FRD-UI-001 | Transaction presentation design (pending) |
+
+**Traceability note:** These HLD identifiers remain proposed until separately approved. The FRD requirements above are approved.
+
+## 7. Design readiness
 
 **Current state:** Foundational conceptual decisions established and initial FIN-001 through FIN-006 review findings resolved. Documentation corrections incorporated. **Scenario-based validation remains before final conceptual design approval and detailed design.**
 
 ---
 
 *Financial Tracker 1.0: understanding our financial position through consistent, explainable financial records.*
+
+
+## Revision history
+
+| Revision | Change | Status |
+|---|---|---|
+| Reference/check number amendment | Added FRD-TXN-001–005, FRD-IMP-001–006, FRD-UI-001, acceptance scenarios, and HLD traceability. Existing requirements preserved. | Approved |
+| UI Amendment 001 | Added appearance modes, theme persistence, list zoom, and Windows display scaling requirements. | Approved |
