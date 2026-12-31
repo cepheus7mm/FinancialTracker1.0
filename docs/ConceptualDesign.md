@@ -600,6 +600,7 @@ These are **scenario tests and implementation-detail questions**, not changes to
 |---|---|
 | **FRD-UI-001** | The transaction interface shall provide an optional field labeled **Reference / Check Number**, available when creating, editing, viewing, and reviewing imported transactions. |
 
+
 ### 6.4 Acceptance scenarios
 
 **A. Distinct physical checks:** Two checks in the same account on December 15 for $250, with reference numbers `1025` and `1026`, shall both be retained; matching dates and amounts must not cause automatic rejection.
@@ -610,7 +611,110 @@ These are **scenario tests and implementation-detail questions**, not changes to
 
 **D. Potential duplicate:** Two imported records matching account, date, amount, and reference number may be flagged for review, but neither is automatically discarded solely because those fields match.
 
-### 6.5 HLD traceability
+## 6.5 User Interface Preferences and Display Scaling
+
+**Status:** Approved
+**Related HLD Requirements:** HLD-UI-001 through HLD-UI-026
+
+### Appearance and Theme Selection
+
+| ID | Requirement |
+|---|---|
+| FRD-UI-002 | The application shall provide three appearance modes: Light, Dark, and System. |
+| FRD-UI-003 | When System mode is selected, the application shall follow the operating system's application theme preference. |
+| FRD-UI-004 | The selected appearance mode shall persist between application sessions. |
+| FRD-UI-005 | Users shall be able to change the appearance mode without restarting the application. |
+
+### List Zoom
+
+| ID | Requirement |
+|---|---|
+| FRD-UI-006 | Data-oriented lists shall support zooming through Ctrl + Mouse Wheel. |
+| FRD-UI-007 | Mouse-wheel scrolling without Ctrl shall continue to scroll the list normally. |
+| FRD-UI-008 | Users shall be able to reset a list's zoom level to its default value using Ctrl + 0 when the list has focus. |
+| FRD-UI-009 | Zoom preferences shall persist independently for each major list between application sessions. |
+
+#### List Zoom Behavior
+
+1. Ctrl + Mouse Wheel Up shall increase the list's display scale.
+2. Ctrl + Mouse Wheel Down shall decrease the list's display scale.
+3. Zooming shall affect list text, row dimensions, column headers, and associated spacing.
+4. Zooming shall not change the application's overall display scale.
+5. Zoom levels shall be constrained to a range of 70% to 200%, using 10-percentage-point increments, with the default level of 100% also available.
+6. Zooming shall preserve the list's data, selection, and normal scrolling behavior.
+
+### Windows Display Scaling
+
+| ID | Requirement |
+|---|---|
+| FRD-UI-010 | The application shall support Windows display scaling, including 100%, 125%, 150%, and 200%. |
+| FRD-UI-011 | The application shall remain readable and usable when moved between monitors with different display scaling settings. |
+
+#### Display Scaling Behavior
+
+1. Application text and controls shall scale appropriately with Windows display settings.
+2. Controls, labels, and data shall not become clipped or inaccessible solely because of display scaling.
+3. List zoom shall operate independently of Windows display scaling.
+4. Users shall not be required to restart the application when moving between monitors with different scaling settings.
+
+### 6.6 Acceptance Scenarios
+
+**Scenario UI-01: Theme Persistence**
+
+Given a user selects Dark mode and closes the application,
+when the application is restarted,
+then Dark mode shall remain selected and applied.
+
+**Scenario UI-02: System Theme**
+
+Given System mode is selected,
+when the operating system changes its application theme preference,
+then Financial Tracker shall update its effective appearance accordingly.
+
+**Scenario UI-03: List Zoom**
+
+Given the Transaction Register is displayed,
+when the user holds Ctrl and scrolls the mouse wheel upward,
+then the list's display scale shall increase without changing the scale
+of other application components.
+
+**Scenario UI-04: Independent Zoom Preferences**
+
+Given the Transaction Register is set to 120% zoom and the Budget
+Categories list is set to 90%,
+when the application is restarted,
+then each list shall retain its previously selected zoom level.
+
+**Scenario UI-05: Zoom Reset**
+
+Given a list is displayed at a nondefault zoom level,
+when the user presses Ctrl + 0 while the list has focus,
+then its zoom level shall return to 100%.
+
+**Scenario UI-06: Windows Display Scaling**
+
+Given Financial Tracker is running on a 4K monitor configured for
+150% Windows scaling,
+when the user navigates between application screens,
+then text, controls, and data shall remain readable and accessible.
+
+**Scenario UI-07: Mixed-DPI Monitors**
+
+Given Financial Tracker is running on a monitor configured for
+150% scaling,
+when the application window is moved to a monitor configured for
+100% scaling,
+then the interface shall adapt without clipping controls or
+requiring an application restart.
+
+### Revision History
+
+| Revision | Description | Status |
+|---|---|---|
+| UI Amendment 001 | Added appearance modes, theme persistence, list zoom, and Windows display scaling requirements. | Approved |
+
+
+### 6.7 HLD traceability
 
 | FRD requirement group | Proposed HLD mapping |
 |---|---|
@@ -634,3 +738,4 @@ These are **scenario tests and implementation-detail questions**, not changes to
 | Revision | Change | Status |
 |---|---|---|
 | Reference/check number amendment | Added FRD-TXN-001–005, FRD-IMP-001–006, FRD-UI-001, acceptance scenarios, and HLD traceability. Existing requirements preserved. | Approved |
+| UI Amendment 001 | Added appearance modes, theme persistence, list zoom, and Windows display scaling requirements. | Approved |
