@@ -3,13 +3,92 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:FinancialTracker.Wpf"
         mc:Ignorable="d"
-        Title="Financial Tracker 1.0" Height="1080" Width="1920">
-    <Grid Background="{DynamicResource SurfaceBrush}">
-      <TextBlock Text="Financial Tracker 1.0"
-                 Style="{DynamicResource HeadingTextStyle}"
-                 HorizontalAlignment="Center"
-                 VerticalAlignment="Center" />
+        Title="Financial Tracker 1.0"
+        Width="960"
+        Height="600"
+        MinWidth="720"
+        MinHeight="480"
+        Background="{DynamicResource SurfaceBrush}">
+  <DockPanel>
+    <Border x:Name="StatusBarRegion"
+            DockPanel.Dock="Bottom"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="{DynamicResource SpacingMedium}">
+      <TextBlock x:Name="StatusTextBlock"
+                 Text="{Binding StatusText}"
+                 Style="{DynamicResource SecondaryTextStyle}"
+                 AutomationProperties.LiveSetting="Polite"
+                 AutomationProperties.Name="Application status" />
+    </Border>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="2*" MinWidth="180" />
+        <ColumnDefinition Width="5*" />
+      </Grid.ColumnDefinitions>
+
+      <Border x:Name="ShellNavigationRegion"
+              Grid.Column="0"
+              BorderBrush="{DynamicResource BorderBrush}"
+              BorderThickness="0,0,1,0"
+              Padding="{DynamicResource SpacingMedium}">
+        <StackPanel>
+          <TextBlock Text="Destinations"
+                     Style="{DynamicResource HeadingTextStyle}"
+                     FontSize="{DynamicResource FontSizeStandard}"
+                     Margin="{DynamicResource SpacingMedium}"
+                     AutomationProperties.Name="Feature destinations" />
+          <ItemsControl x:Name="DestinationList"
+                        ItemsSource="{Binding Destinations}"
+                        AutomationProperties.Name="Feature destinations"
+                        Margin="{DynamicResource SpacingSmall}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource ControlCornerRadius}"
+                        Margin="{DynamicResource SpacingSmall}"
+                        Padding="{DynamicResource SpacingMedium}">
+                  <TextBlock Text="{Binding}" Style="{DynamicResource SecondaryTextStyle}" />
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="Placeholders - navigation is not available yet"
+                     Style="{DynamicResource SecondaryTextStyle}"
+                     TextWrapping="Wrap"
+                     Margin="{DynamicResource SpacingMedium}" />
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="ActiveContentRegion"
+              Grid.Column="1"
+              Padding="{DynamicResource SpacingLarge}">
+        <StackPanel VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    MaxWidth="480">
+          <TextBlock x:Name="ActiveContentTitleTextBlock"
+                     Text="{Binding ActiveContentTitle}"
+                     Style="{DynamicResource HeadingTextStyle}"
+                     HorizontalAlignment="Center"
+                     TextAlignment="Center"
+                     AutomationProperties.Name="Application content title" />
+          <TextBlock x:Name="ActiveContentMessageTextBlock"
+                     Text="{Binding ActiveContentMessage}"
+                     Style="{DynamicResource SecondaryTextStyle}"
+                     HorizontalAlignment="Center"
+                     TextAlignment="Center"
+                     TextWrapping="Wrap"
+                     Margin="{DynamicResource SpacingMedium}" />
+        </StackPanel>
+      </Border>
     </Grid>
+  </DockPanel>
 </Window>
