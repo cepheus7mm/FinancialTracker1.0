@@ -6,18 +6,18 @@ AGENT-007 replaces the initial centered title screen with the presentation shell
 
 ## Implemented shell
 
-- `ShellNavigationRegion` identifies the approved Dashboard, Accounts, Transactions, Budgets, Investments, Reconciliation, Reports, and Settings destinations as noninteractive text placeholders.
+- `ShellNavigationRegion` identifies the approved Dashboard, Accounts, Transactions, Budgets, Investments, Reconciliation, Reports, and Settings destinations as keyboard-operable radio controls. AGENT-008 supplies neutral placeholder transitions; feature workflows remain excluded.
 - `ActiveContentRegion` provides a neutral title and message from `MainWindowViewModel`. It contains no feature controls, financial values, or feature-specific behavior.
 - `StatusBarRegion` provides a neutral `Ready` status from `MainWindowViewModel`. It reserves no progress or cancellation workflow and introduces no status service.
 - The responsive grid shares window space between navigation and active content. The status bar remains docked at the bottom.
 
 ## Shared resources and accessibility
 
-Reusable typography, spacing, borders, corner radii, and theme-dependent brushes come from the existing shared dictionaries. Theme colors use `DynamicResource`; the shell does not recreate or replace `MainWindow` when the theme changes. Semantic names identify the regions and placeholder text. Destinations use noninteractive text rather than misleading navigation controls.
+Reusable typography, spacing, borders, corner radii, and theme-dependent brushes come from the existing shared dictionaries. Theme colors use `DynamicResource`; the shell does not recreate or replace `MainWindow` when the theme changes. Semantic names identify the regions and placeholder text. Destinations now use shared-styled radio controls for accurate selected state and keyboard operation rather than misleading noninteractive text.
 
 ## Lifecycle and hand-off
 
-The existing composition root continues to register and construct `MainWindow` as transient, preserve the `Financial Tracker 1.0` title, apply persisted startup appearance before showing the window, and dispose application-scoped services on exit. This assignment does not add navigation, status services, workflows, persistence, or feature views.
+The existing composition root continues to register and construct `MainWindow` as transient, preserve the `Financial Tracker 1.0` title, apply persisted startup appearance before showing the window, and dispose application-scoped services on exit. AGENT-008 adds only shell destination state and placeholder presentation; it does not add status services, workflows, persistence, or feature views.
 
 AGENT-008 owns navigation infrastructure and transitions to placeholder feature presentations. Later assignments own operational status behavior, progress/cancellation contracts, settings UI, and zoom/DPI behavior.
 

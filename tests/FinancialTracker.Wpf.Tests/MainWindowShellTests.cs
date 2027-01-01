@@ -27,7 +27,7 @@ public sealed class MainWindowShellTests
     }
 
     /// <summary>
-    /// Verifies that destinations are displayed as noninteractive placeholder text.
+    /// Verifies that the approved destinations are displayed as selectable items.
     /// </summary>
     [TestMethod]
     public void DestinationListContainsApprovedPlaceholders()
@@ -39,7 +39,8 @@ public sealed class MainWindowShellTests
         CollectionAssert.AreEqual(
             new[] { "Dashboard", "Accounts", "Transactions", "Budgets", "Investments", "Reconciliation", "Reports", "Settings" },
             viewModel.Destinations.ToArray());
-        Assert.AreSame(viewModel.Destinations, destinations.ItemsSource);
+        Assert.AreSame(viewModel.NavigationDestinations, destinations.ItemsSource);
+        Assert.IsTrue(viewModel.NavigationDestinations[0].IsSelected);
     }
 
     /// <summary>
@@ -51,14 +52,15 @@ public sealed class MainWindowShellTests
         var window = new MainWindow();
         var viewModel = Assert.IsInstanceOfType<MainWindowViewModel>(window.DataContext);
 
-        Assert.AreEqual("Application Content", viewModel.ActiveContentTitle);
-        Assert.AreEqual("The active content area is ready for future presentation features.", viewModel.ActiveContentMessage);
+        Assert.AreEqual("Dashboard", viewModel.SelectedDestination);
+        Assert.AreEqual("Dashboard", viewModel.ActiveContentTitle);
+        Assert.IsInstanceOfType<PlaceholderViewModel>(viewModel.ActiveContent);
         Assert.AreEqual("Ready", viewModel.StatusText);
 
-        var title = Assert.IsInstanceOfType<TextBlock>(window.FindName("ActiveContentTitleTextBlock"));
+        var content = Assert.IsInstanceOfType<ContentControl>(window.FindName("ActiveContentControl"));
         var status = Assert.IsInstanceOfType<TextBlock>(window.FindName("StatusTextBlock"));
 
-        Assert.AreEqual(viewModel.ActiveContentTitle, title.Text);
+        Assert.AreSame(viewModel.ActiveContent, content.Content);
         Assert.AreEqual(viewModel.StatusText, status.Text);
     }
 

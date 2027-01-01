@@ -5,7 +5,7 @@
 |---|---|
 | Assignment | AGENT-008 |
 | Phase | 2: Presentation Foundation |
-| Status | Draft for review; implementation is not authorized by this document until approved |
+| Status | Approved for implementation by the project owner on 2027-01-01 |
 | Prerequisites | AGENT-007 accepted; inspect current shell, DI, MVVM, theme, settings, and resource implementations |
 | Governing documents | Conceptual Design CD-018 and FRD; HLD-001 v2.1 Section 20.1 and open item in Section 21; IMP-001 Section 4; SES-001; AGENTS.md; AGENT-007 shell note |
 | Technology | C#/.NET 10, WPF/XAML, existing internal MVVM and DI infrastructure |

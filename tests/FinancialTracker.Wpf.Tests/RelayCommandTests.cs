@@ -46,6 +46,20 @@ public sealed class RelayCommandTests
     }
 
     /// <summary>
+    /// Verifies parameter-aware relay commands pass WPF parameters to actions.
+    /// </summary>
+    [TestMethod]
+    public void ParameterAwareCommandPassesParameter()
+    {
+        object? received = null;
+        var command = new ParameterRelayCommand(parameter => received = parameter);
+
+        command.Execute("Accounts");
+
+        Assert.AreEqual("Accounts", received);
+    }
+
+    /// <summary>
     /// Verifies predicates control CanExecute.
     /// </summary>
     [TestMethod]
