@@ -4,45 +4,46 @@
 | Field | Value |
 |---|---|
 | Document ID | DESIGN-007 |
-| Version | 1.0 consolidated design draft |
-| Status | Complete draft for integrated approval |
+| Version | 1.1 consolidated design draft with AMD-P1-BLOCKERS-001 IMP-001–008 incorporated |
+| Status | Complete draft for integrated approval; final approval not recorded |
 | Date | January 1, 2027 |
 | Authority | Project Owner |
-| Governing documents | Conceptual Design (CD-004, CD-010, CD-016, FIN-005, FRD-IMP-001–015); HLD-001 v2.1; DESIGN-002 through DESIGN-006; IMP-001; SES-001 |
+| Amendment reference | AMD-P1-BLOCKERS-001 v1.0 (approved January 1, 2027), resolutions IMP-001–008 (Sections 7, 7.1, 9.4, 10 and 11) |
+| Governing documents | Conceptual Design (CD-004, CD-010, CD-016, FIN-005, FRD-IMP-001–015, Section 8 IMP-MAP-01–08); HLD-001 v2.1; DESIGN-002 through DESIGN-006; AMD-P1-BLOCKERS-001; IMP-001; SES-001 |
 | Implementation authorized | **No** |
 
 ## 1. Purpose and boundaries
 
 Specify an account-targeted CSV import workflow that maps institution-specific columns to normalized candidate values, interprets account movement direction, proposes financial classification only when justified, identifies potential duplicates and linked transfers, supports explicit user review, and commits accepted records atomically with immutable provenance. **CSV format does not define economic meaning.** Imported and manually entered transactions obey the same approved Domain invariants.
 
-This is a **detailed design**, not code. It does not authorize CSV parsers, SQL migrations, repositories, UI implementation or financial workflows. A mapping profile is a configuration record, not an AccountTransaction or a new domain financial aggregate.
+This is a **detailed design**, not code. It does not authorize CSV parsers, SQL migrations, repositories, UI implementation or financial workflows. A mapping profile is a configuration record, not an AccountTransaction or a new domain financial aggregate (IMP-001). Profile editing, versioned immutability and batch provenance follow AMD-P1-BLOCKERS-001 IMP-001–008; where this document and the amendment differ, the amendment's binding profile/provenance rules control.
 
 ## 2. Approved requirements and design decisions
 
-**Functional baseline:** FRD-IMP-001–006 (reference numbers, duplicate review, original provenance) and the approved import-mapping amendment FRD-IMP-007–015 (mapping, signed/separate debit-credit formats, direction rules, source types, preview, reusable profiles, ambiguity handling). CD-004 requires multiple institution formats, preview and review, provenance and source-independent financial rules. FIN-005 makes TransactionDate the budget date while retaining PostingDate when supplied.
+**Functional baseline:** FRD-IMP-001–006 (reference numbers, duplicate review, original provenance) and the approved import-mapping amendment FRD-IMP-007–015 (mapping, signed/separate debit-credit formats, direction rules, source types, preview, reusable profiles, ambiguity handling), including its Section 8 acceptance scenarios IMP-MAP-01–08. **Persistence baseline:** AMD-P1-BLOCKERS-001 IMP-001–008 (versioned import profiles, batch identity and provenance, decision history), which supersedes the earlier proposed schema in Section 11. CD-004 requires multiple institution formats, preview and review, provenance and source-independent financial rules. FIN-005 makes TransactionDate the budget date while retaining PostingDate when supplied.
 
 | ID | Proposed detailed-design decision |
 |---|---|
 | IM-001 | Separate **parse → map → normalize → interpret → analyze → review → commit**. No financial records are written before commit. |
 | IM-002 | Select a target Account before interpretation. Source amount direction is defined relative to that account, not assumed from a bank's words alone. |
-| IM-003 | Store reusable named, versioned mapping profiles independent of batches and transactions. Changes create a new profile version; prior batch provenance remains reproducible. |
-| IM-004 | Support signed amount, separate debit/credit columns, and unsigned amount plus source type/direction indicator. Contradictions are errors, not silent precedence choices. |
+| IM-003 | Store reusable named, versioned mapping profiles independent of batches and transactions. Changes create a new profile version; prior batch provenance remains reproducible (IMP-001, IMP-002, IMP-008). |
+| IM-004 | Support signed amount, separate debit/credit columns, and unsigned amount plus source type/direction indicator. Contradictions are errors, not silent precedence choices (IMP-004). |
 | IM-005 | Normalize money to exact nonnegative Money and explicit AccountMovementDirection; reject invalid precision, overflow, unknown date and conflicting source signals. |
-| IM-006 | Source direction never automatically establishes Income/Expense. Classification rules may **suggest** economic treatment; unresolved treatment requires review. |
-| IM-007 | Duplicate detection produces **candidates and reasons**, never a silent deletion or hard uniqueness rule based on date/amount/reference alone. |
-| IM-008 | Preserve raw source row, original reference, source identifiers, mapping profile/version and accepted transaction linkage separately from editable fields. |
-| IM-009 | Support selective acceptance of valid rows; each accepted FinancialEvent is atomic. Pending unmatched transfers remain explicitly pending without fabricated counterparts. |
-| IM-010 | On reimport, present existing source links and possible matches; never silently overwrite user corrections or create a second financial movement. |
-| IM-011 | Maintain deterministic row identity within a batch and stable user decisions; cancellation and retry cannot silently duplicate accepted records. |
+| IM-006 | Source direction never automatically establishes Income/Expense. Classification rules may **suggest** economic treatment; unresolved treatment requires review (IMP-005). |
+| IM-007 | Duplicate detection produces **candidates with evidence and reasons**, never a silent deletion or hard uniqueness rule based on date/amount/reference alone (IMP-006). |
+| IM-008 | Preserve raw source row, original reference, source identifiers, mapping profile/version and accepted transaction linkage separately from editable fields (IMP-003, IMP-008). |
+| IM-009 | Support selective acceptance of valid rows; each accepted FinancialEvent is atomic. Pending unmatched transfers remain explicitly pending without fabricated counterparts (IMP-007). |
+| IM-010 | On reimport, present existing source links and possible matches; never silently overwrite user corrections or create a second financial movement (IMP-007). |
+| IM-011 | Maintain deterministic row identity within a batch and stable user decisions; cancellation and retry cannot silently duplicate accepted records (IMP-007). |
 | IM-012 | Import preview distinguishes mapping/normalization errors, missing classification, possible duplicates, transfer candidates, valid accepted records and rejected/skipped records. |
 
 ## 3. Import concepts and contracts
 
 | Concept | Responsibility |
 |---|---|
-| `ImportProfile` | Named reusable mapping for one source layout/interpretation convention; optionally associated with an institution or target account |
-| `ImportProfileVersion` | Immutable snapshot of column assignments, date/amount conventions, value maps and rule version |
-| `ImportBatch` | One file import attempt, target account, profile/version, source identity and lifecycle |
+| `ImportProfile` | Named reusable configuration for one source layout/interpretation convention; optionally scoped to an institution and/or target account. Not a financial transaction (IMP-001) |
+| `ImportProfileVersion` | Immutable snapshot of column assignments, date/amount parsing rules, direction conventions, explicit source-type value maps and configuration schema version (IMP-002) |
+| `ImportBatch` | One file import attempt: target AccountId, source file fingerprint, profile/version (or unsaved mapping snapshot), parser version and import lifecycle (IMP-003) |
 | `SourceRow` | Original row number, raw values, optional source transaction ID, original reference and parsing diagnostics |
 | `NormalizedCandidate` | Validated transaction date, optional posting date, Money magnitude, movement direction, description and reference |
 | `ClassificationSuggestion` | Optional proposed TransactionKind/FinancialComponents and rationale, never inferred solely from sign |
@@ -52,7 +53,7 @@ This is a **detailed design**, not code. It does not authorize CSV parsers, SQL 
 
 **Identity:** batch row identity is `(ImportBatchId, SourceRowNumber)` plus a stable row ID. Source transaction identifiers are not assumed globally unique; they are interpreted in a scoped source/account context. A file hash is useful for detecting exact reimports, but is not proof that every row is a duplicate.
 
-**Profile lifecycle:** `Active` or `Archived`; editing creates a new immutable version. Batch provenance references the exact profile version used, even if the profile is later renamed or retired. No user profile change retroactively reinterprets accepted transactions.
+**Profile lifecycle:** `Active` or `Archived`; editing creates a new immutable version (IMP-002). Batch provenance references the exact profile version used, even if the profile is later renamed or retired. No user profile change retroactively reinterprets accepted transactions. Interpreting an existing batch never falls back silently to the current profile; if the exact version or unsaved mapping snapshot cannot be read, the batch is reported as unreproducible rather than reinterpreted.
 
 ## 4. CSV parsing and source preservation
 
@@ -75,9 +76,9 @@ This is a **detailed design**, not code. It does not authorize CSV parsers, SQL 
 | TransactionDate | Source date column or explicit fallback from sole available posting date | Required before commit; FIN-005 controls budget period |
 | PostingDate | Optional source date column | Retained independently where available |
 | Description | Optional source description/payee column(s) | May concatenate explicitly mapped fields with a documented separator |
-| Amount | Signed amount, debit/credit pair, or unsigned amount column | Required nonnegative magnitude after normalization |
-| AccountMovementDirection | Sign, debit/credit column or mapped type/direction value | Required; no silent ambiguity |
-| ReferenceNumber | Optional source check/reference column | TEXT, preserve leading zeros; not unique |
+| Amount | Signed amount, separate debit/credit columns, or unsigned amount plus type/direction indicator (IMP-004) | Required nonnegative magnitude after normalization |
+| AccountMovementDirection | Sign, debit/credit column or mapped type/direction value | Required; determines account movement only, never Income/Expense (IMP-005) |
+| ReferenceNumber | Optional source check/reference column | TEXT, preserve leading zeros; not globally unique (IMP-006) |
 | SourceTransactionId | Optional institution-provided identifier | Provenance/matching aid, not a domain transaction ID |
 | SourceType | Optional source code/description | May inform direction and explicit classification suggestion |
 | SourceCategory | Optional source category label | May suggest category, never automatically override domain rules |
@@ -88,7 +89,8 @@ This is a **detailed design**, not code. It does not authorize CSV parsers, SQL 
 - Required target values must have exactly one unambiguous derivation. Multiple source columns may be combined only through an explicit transformation rule.
 - Mapping to an absent header or invalid column index is rejected.
 - Reused source columns are permitted only when the configured transformations are compatible (for example, one type column informs direction and suggestion).
-- A profile must declare the amount mode, direction convention, date formats, decimal/thousands separators, empty-value treatment and known source-type mapping values.
+- A profile must declare the amount mode, direction convention, date formats, decimal/thousands separators, empty-value treatment and explicit source-type value maps (IMP-002).
+- Mapping from source fields to TransactionDate, optional PostingDate, description, amount, direction, optional ReferenceNumber and source identifiers is a configuration of account movement; it does not assign Income/Expense (IMP-004, IMP-005).
 - A preview must display **source field → target property → normalized result** and surface ambiguous/unknown values before commit.
 - A mapping profile can be applied to multiple accounts only if its account-specific conventions are compatible; otherwise clone/version or override explicitly.
 
@@ -123,7 +125,7 @@ Dates are parsed using explicit profile formats/culture, not machine locale gues
 
 ### 7.1 Classification policy
 
-- A deposit/increase is not automatically Income; it may be transfer, refund, adjustment or liability-related.
+- A deposit/increase is not automatically Income; it may be transfer, refund, adjustment or liability-related (IMP-005).
 - A withdrawal/decrease is not automatically Expense; it may be transfer, credit-card payment, investment principal, liability principal or escrow.
 - Optional source-type and category maps may produce **suggestions** with explicit rationale and confidence state (`ExplicitRule`, `Ambiguous`, `Unclassified`). No invented numerical probability or opaque automatic classifier is required.
 - A proposed Expense/Income component requires a compatible category or explicit Uncategorized treatment under DESIGN-002. A financial transaction cannot be committed with missing required components.
@@ -137,7 +139,7 @@ A checking CSV row of `+500.00` maps to Money `$500.00` and AccountMovementDirec
 
 ## 8. Duplicate and reimport analysis
 
-**Objective:** identify potentially repeated source activity without rejecting legitimate transactions. The matcher returns evidence and a review disposition, not a financial decision.
+**Objective:** identify potentially repeated source activity without rejecting legitimate transactions. The matcher returns candidates with evidence and a review disposition, not a financial decision (IMP-006).
 
 ### 8.1 Candidate search
 
@@ -151,7 +153,7 @@ Search scoped to target AccountId and eligible historical/active transactions, p
 6. Description/payee normalization as supporting evidence, never sole proof.
 7. Source file/row fingerprint and profile version, to recognize exact reimports without assuming same-value rows are identical.
 
-**No universal duplicate key:** date + amount, even with matching reference, does not prove duplication. A repeated institution ID may be strong evidence but still requires source-scope validation and handling of corrections/reversals.
+**No universal duplicate key:** date + amount, even with matching reference, does not prove duplication. A repeated institution ID may be strong evidence but still requires source-scope validation and handling of corrections/reversals. Reference numbers are text that preserves leading zeros and are not globally unique (IMP-006).
 
 ### 8.2 Suggested review statuses
 
@@ -165,11 +167,11 @@ These are **analysis states**, not domain transaction lifecycle statuses. The ma
 
 ### 8.3 Same-day check scenario
 
-Two checks in one account on December 15 for `$250.00` with references `1025` and `1026` remain separate valid candidates. A duplicate detector may note date/amount similarity but **must not** discard either. Reference numbers are not globally unique and can be missing or corrected.
+Two checks in one account on December 15 for `$250.00` with references `1025` and `1026` remain separate valid candidates. A duplicate detector may note date/amount similarity but **must not** discard either. Reference numbers are not globally unique and can be missing or corrected (IMP-006).
 
 ### 8.4 Reimport after correction
 
-An imported reference `001025` may be edited to display `1025`. Original source reference and link remain unchanged. Reimport must find the prior provenance and present it as previously accepted; it must not overwrite the edited transaction or create a second movement silently. A corrected amount/date may differ from source while retaining stable TransactionId and immutable audit history.
+An imported reference `001025` may be edited to display `1025`. The original source reference (`001025`) and link remain unchanged. Reimport must find the prior provenance and present it as previously accepted; it must not overwrite the edited transaction or create a second movement silently (IMP-007, IMP-008). A corrected amount/date may differ from source while retaining stable TransactionId and immutable audit history.
 
 ## 9. Transfer and linked-event matching
 
@@ -196,7 +198,7 @@ Present source row number, source date/description/amount/reference, normalized 
 
 ### 10.3 Partial acceptance
 
-An import session may contain valid rows and review-needed rows simultaneously. Users may commit the valid subset while leaving others pending. Every accepted event is atomic, including its transactions/components, provenance links and audit. One invalid row must not force rejection of unrelated valid rows, but a multi-row event must commit as a complete validated group.
+An import session may contain valid rows and review-needed rows simultaneously. Users may commit the valid subset while leaving others pending (IMP-007). Every accepted event is atomic, including its transactions/components, provenance links and audit. One invalid row must not force rejection of unrelated valid rows, but a multi-row event must commit as a complete validated group.
 
 ### 10.4 Commit algorithm
 
@@ -207,21 +209,76 @@ An import session may contain valid rows and review-needed rows simultaneously. 
 5. Re-run duplicate/provenance guards and DESIGN-005 validation on fresh data. If an accepted row has become stale or ambiguous, abort that event group for review.
 6. Insert/update FinancialEvent, AccountTransaction, FinancialComponents, related activity where authorized, immutable audit, source links and batch disposition **in the same transaction**.
 7. Commit once; report committed event/transaction IDs and rows left pending. If commit outcome is unknown, read back by stable row/event IDs before retry.
-8. Never silently change a previously accepted transaction during reimport.
+8. Never silently change a previously accepted transaction during reimport; a reimport never creates a second movement for an existing source link (IMP-007).
 
-## 11. Profile and provenance persistence amendment
+## 11. Versioned profile and batch provenance (AMD-P1-BLOCKERS-001 IMP-001–008)
 
-DESIGN-003 currently defines `import_batches`, `imported_rows` and `import_transaction_links` but **does not** persist reusable mapping profiles or their versions. The following schema extension is proposed, not authorized migration DDL:
+This section replaces the earlier proposed profile/provenance extension. It adopts the approved AMD-P1-BLOCKERS-001 Section 7 resolutions IMP-001–008 and Section 7.1 schema. Integrated DESIGN-003 DDL, migration and verification are still required (AMD-P1-BLOCKERS-001 Section 10); this section is not a standalone migration.
 
-| Table | Key fields and constraints |
+**Schema additions (AMD-P1-BLOCKERS-001 Section 7.1):**
+
+```sql
+CREATE TABLE import_profiles (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL CHECK(length(trim(name)) > 0),
+  institution_id TEXT REFERENCES institutions(id),
+  account_id TEXT REFERENCES accounts(id),
+  lifecycle TEXT NOT NULL CHECK(lifecycle IN ('Active','Archived')),
+  current_version INTEGER NOT NULL CHECK(current_version > 0),
+  revision INTEGER NOT NULL CHECK(revision > 0)
+) STRICT;
+
+CREATE TABLE import_profile_versions (
+  profile_id TEXT NOT NULL REFERENCES import_profiles(id),
+  version INTEGER NOT NULL CHECK(version > 0),
+  mapping_json TEXT NOT NULL CHECK(json_valid(mapping_json)),
+  parser_json TEXT NOT NULL CHECK(json_valid(parser_json)),
+  value_maps_json TEXT NOT NULL CHECK(json_valid(value_maps_json)),
+  configuration_schema_version INTEGER NOT NULL CHECK(configuration_schema_version > 0),
+  created_at TEXT NOT NULL,
+  PRIMARY KEY(profile_id,version)
+) STRICT;
+
+CREATE TABLE import_decisions (
+  id TEXT PRIMARY KEY,
+  imported_row_id TEXT NOT NULL REFERENCES imported_rows(id),
+  decision_version INTEGER NOT NULL CHECK(decision_version > 0),
+  action TEXT NOT NULL CHECK(action IN ('Accept','Skip','Reject','Review','Correct','Link')),
+  reason TEXT,
+  decided_at TEXT NOT NULL,
+  UNIQUE(imported_row_id,decision_version)
+) STRICT;
+```
+
+| Table | Design meaning (IMP reference) |
 |---|---|
-| `import_profiles` | `id` GUID PK, name, optional institution/account scope, lifecycle, current_version, revision |
-| `import_profile_versions` | `(profile_id, version)` composite PK, immutable mapping JSON, parser convention JSON, value-map JSON, created_at, configuration schema version |
-| `import_batches` amendment | nullable `profile_id` and `profile_version` composite FK, target_account_id FK, source file fingerprint, parser version, import status |
-| `imported_rows` amendment | raw field JSON or stable raw CSV row, normalized candidate snapshot/version, analysis reasons, original source identifiers and row disposition history as needed |
-| `import_decisions` (if needed) | stable row ID, decision version, action, timestamp and user-visible reason; immutable decisions when used as audit evidence |
+| `import_profiles` | Named, reusable, optionally institution/account-scoped configuration with a mutable `current_version` pointer and revision; not a transaction (IMP-001) |
+| `import_profile_versions` | Immutable versions of column assignments (`mapping_json`), date/amount parsing and direction conventions (`parser_json`), explicit source-type value maps (`value_maps_json`) and `configuration_schema_version` (IMP-002) |
+| `import_decisions` | Append-only user decisions per imported row, identified by `decision_version`; evidence for traceability (IMP-008) |
+| `imported_rows` amendment | Retains raw source fields and original reference/source identifiers; may add normalized candidate snapshot/version and analysis reason fields. Raw source and original reference are never overwritten (IMP-003, IMP-008) |
 
-**Constraints:** profile versions are immutable once referenced; batch references the exact version used; original row data and accepted links are not overwritten by later mapping edits; JSON is versioned and validated; financial mutations and provenance commit atomically. Exact SQL and migration order require a controlled DESIGN-003 amendment. DESIGN-004 should add focused `IImportProfileRepository`/provenance operations only when an approved import workflow needs them.
+**Batch provenance (IMP-003, AMD-P1-BLOCKERS-001 Section 7.1):** the amended `import_batches` record must carry:
+
+- `target_account_id TEXT NOT NULL REFERENCES accounts(id)`;
+- a nullable `(profile_id, profile_version)` composite FK to `import_profile_versions`;
+- source file fingerprint and parser version;
+- the existing lifecycle status (`Review`, `PartiallyCommitted`, `Committed`, `Cancelled`) and revision from DESIGN-003.
+
+Adding `NOT NULL` target account and the composite FK to the existing DESIGN-003 `import_batches` requires a table rebuild with explicit backfill or rejection of unprovable legacy rows (AMD-P1-BLOCKERS-001 Section 10.8). It is not an in-place `ALTER TABLE`.
+
+**Unsaved manual mapping (IMP-002, IMP-003):** a batch whose mapping was configured but not saved as a profile must retain a **versioned immutable mapping snapshot** in its own provenance (same mapping, parser, value-map and configuration-schema content as a profile version). Its `profile_id`/`profile_version` remain NULL. Reproducibility must not depend on the user having saved a profile. The exact column placement of this snapshot is an open DESIGN-003 item (Section 14, IMP-DEP-08).
+
+**Interpretation rule (IMP-002, IMP-008):** an existing batch is reinterpreted only from its own referenced profile version or its unsaved mapping snapshot. No silent fallback to the profile's current version is permitted. A missing or unreadable version makes the batch non-reproducible and requires explicit user action.
+
+**Immutable history and integrity (IMP-002, IMP-008):**
+
+- `import_profile_versions` rows are immutable after creation; UPDATE and DELETE are rejected by triggers.
+- `import_decisions` rows are append-only evidence; UPDATE and DELETE are rejected by triggers. A changed decision inserts a new `decision_version`.
+- `import_profiles.current_version` must reference an existing version. Because the profile row and its first version are created together, profile creation uses a two-step write in one Unit of Work (the version is inserted before the profile pointer is set), and the application checks the pointer at the boundary.
+- Original row data and accepted links are not overwritten by later mapping edits; financial mutations and provenance commit atomically (Section 10.4).
+
+**Exact DDL placement and migration order** are governed by AMD-P1-BLOCKERS-001 Section 10 and the DESIGN-003 revised reference schema; DESIGN-004 adds the focused profile/provenance persistence contracts (AMD-P1-BLOCKERS-001 Section 11).
+
 
 ## 12. Security, errors and operational behavior
 
@@ -259,6 +316,22 @@ DESIGN-003 currently defines `import_batches`, `imported_rows` and `import_trans
 | IMP-TEST-22 | Concurrent correction during review | Fresh revalidation prevents stale overwrite |
 | IMP-TEST-23 | Cancellation before commit | No financial writes; source review state retained as designed |
 | IMP-TEST-24 | Unknown commit outcome | Read-back verifies before any retry |
+| IMP-TEST-25 | Unsaved manual mapping used for a batch, then profile created or changed | Batch retains its immutable mapping snapshot; reopening it never falls back to a current profile |
+| IMP-TEST-26 | UPDATE or DELETE on an existing `import_profile_versions` or `import_decisions` row | Rejected by trigger; a changed decision appends a new `decision_version` |
+| IMP-TEST-27 | `import_profiles.current_version` pointing to a nonexistent version | Rejected by FK/application boundary; profile creation commits version and pointer together |
+
+**Amendment traceability (AMD-P1-BLOCKERS-001 Section 9.4 and ConceptualDesign Section 8):**
+
+| Scenario | Coverage |
+|---|---|
+| Saved profile maps signed, debit/credit and source-type formats; source direction is not automatic classification | IMP-TEST-01 to IMP-TEST-05, IMP-MAP-01 to IMP-MAP-03, IMP-MAP-05 |
+| Profile version change does not reinterpret old batch; unsaved mapping retains snapshot | IMP-TEST-21, IMP-TEST-25 |
+| Two same-day same-amount checks with distinct references both survive review | IMP-TEST-07, IMP-MAP-07 |
+| Original reference `001025` persists after displayed correction and reimport | IMP-TEST-08, IMP-MAP-08 |
+| Partial acceptance commits valid events atomically and leaves unresolved rows pending | IMP-TEST-18 |
+| Commit failure rolls back related writes; uncertain commit verified before retry | IMP-TEST-19, IMP-TEST-24 |
+| Ambiguous columns and transfer deposit handling | IMP-TEST-06, IMP-TEST-10, IMP-MAP-04, IMP-MAP-06 |
+| Immutable profile/decision history | IMP-TEST-26 |
 
 **Test boundaries:** parser/normalizer/profile tests run without SQLite; domain classification/event validation uses DESIGN-005 validators; persistence and atomicity tests run against actual SQLite with DESIGN-004 Unit of Work; WPF tests verify preview, mapping, keyboard review and error presentation. Verify that imported and manual entry produce equivalent domain financial effects for the same interpreted event.
 
@@ -266,13 +339,14 @@ DESIGN-003 currently defines `import_batches`, `imported_rows` and `import_trans
 
 | ID | Decision/dependency | Resolution path |
 |---|---|---|
-| IMP-DEP-01 | Profile/version and batch provenance tables absent from DESIGN-003 | Controlled DESIGN-003 amendment |
-| IMP-DEP-02 | Profile repository and batch/row atomic contracts | DESIGN-004 amendment before import coding |
+| IMP-DEP-01 | Profile/version and batch provenance tables absent from DESIGN-003 | Schema specified here (AMD-P1-BLOCKERS-001 Section 7.1); DESIGN-003 revised reference DDL, rebuild and migration tests pending (Section 10 of the amendment) |
+| IMP-DEP-02 | Profile repository and batch/row atomic contracts | DESIGN-004 amendment (AMD-P1-BLOCKERS-001 Section 11) before import coding |
 | IMP-DEP-03 | Exact source-type classification suggestion matrix | Define per-profile explicit rule representation; do not assume sign = economic kind |
 | IMP-DEP-04 | Pending transfer provisional reporting and counterpart resolution | DESIGN-005 and related use cases |
 | IMP-DEP-05 | Reconciliation matching of imported rows | DESIGN-006; do not conflate duplicate detection with statement matching |
 | IMP-DEP-06 | Profile auto-detection and CSV parser limits | Implementation detail requiring explicit acceptance tests, not speculative heuristics |
 | IMP-DEP-07 | Imported source IDs and cross-file scope | Define institution/account namespace per profile and validate uniqueness evidence |
+| IMP-DEP-08 | Physical placement of the immutable mapping snapshot for unsaved manual mappings (Section 11) | Decide in DESIGN-003 revised DDL; must satisfy no-silent-fallback and immutability rules |
 
 **Recommended minimum first implementation:** explicit account selection, manual mapping, saved profile, signed and debit/credit formats, preview, manual classification, potential-duplicate review, selective atomic commit and provenance. Sophisticated automatic profile detection and classification are optional later refinements, not prerequisites to financial correctness.
 
@@ -285,12 +359,15 @@ DESIGN-003 currently defines `import_batches`, `imported_rows` and `import_trans
 - [x] Duplicate/reimport and transfer matching safeguards specified.
 - [x] Preview, selective acceptance, atomic commit and failures specified.
 - [x] Verification inventory and cross-design dependencies documented.
+- [ ] AMD-P1-BLOCKERS-001 IMP-001–008 incorporated: profile configuration vs. immutable versions, batch identity and provenance, duplicate evidence, atomic partial acceptance and traceability.
+- [ ] Amendment Section 7.1 schema and unsaved-mapping snapshot rule specified (Section 11).
 - [ ] Final integrated DESIGN-007 approval recorded by project owner.
-- [ ] DESIGN-003 and DESIGN-004 import amendments approved before affected implementation.
+- [x] DESIGN-003 and DESIGN-004 import amendments approved before affected implementation (AMD-P1-BLOCKERS-001 approved as written, January 1, 2027).
+- [ ] Integrated DESIGN-003 DDL, migration and SQLite verification completed (AMD-P1-BLOCKERS-001 Section 10).
 - [ ] All Phase 1 design dependencies reviewed for Gate 1 closure.
 
 **Implementation handoff:** IMP-001 AGENT-040 CSV parsing, AGENT-041 import analysis/duplicate detection, AGENT-042 import review and mapping presentation, AGENT-043 commit workflow; assignment boundaries may be split into smaller, verifiable increments after detailed design approval. No coding agent may invent a mapping, classification, duplicate or provenance rule outside approved contracts.
 
 **Proposed approval statement:** I approve DESIGN-007 as the authoritative CSV import mapping, interpretation, duplicate review and commit design baseline, subject to its documented schema/repository dependencies. Approval does not authorize implementation.
 
-**Revision history:** v1.0, January 1, 2027: expanded import design, incorporating FRD-IMP-007–015.
+**Revision history:** v1.0, January 1, 2027: expanded import design, incorporating FRD-IMP-007–015. v1.1, January 1, 2027: incorporated AMD-P1-BLOCKERS-001 IMP-001–008 (versioned import profiles, immutable profile versions, batch provenance and unsaved-mapping snapshot, import_decisions, IMP-MAP and amendment traceability, IMP-DEP-08); replaced the proposed Section 11 extension. Title confirmed as "CSV Import Mapping, Interpretation, and Duplicate Detection"; no approval recorded.

@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Document ID | DESIGN-002 |
-| Version | 1.0 consolidated draft |
-| Status | Sections A–E and Consistency Amendment 001 approved in design discussion; consolidated document pending final closure approval |
-| Date | December 31, 2026 |
+| Version | 1.1 consolidated draft |
+| Status | Sections A–E and Consistency Amendment 001 approved in design discussion; consolidated document pending final closure approval; revised for AMD-P1-BLOCKERS-001 (PREC-001–010, EVT-001–008, LIA-001–007), integrated DDL verification pending |
+| Date | January 1, 2027 |
 | Authority | Project Owner |
 | Architectural baseline | HLD-001 v2.0 |
 | Functional baseline | Conceptual Design Specification |
@@ -20,6 +20,8 @@ This document consolidates the approved DESIGN-002-A through DESIGN-002-E domain
 
 The approved HLD and functional requirements remain controlling. If a conflict is discovered, it must be resolved through documented design change rather than silently implemented. This document is not SQL DDL, repository implementation, a UI specification, or authorization to code.
 
+Revision 1.1 incorporates the design resolutions PREC-001–010, EVT-001–008 and LIA-001–007 from AMD-P1-BLOCKERS-001 (Sections 2.2, 2.5, 4.1–4.2, 4.5, 4.7–4.8, 5.3–5.4, 6.2–6.4, 8 and 9). Where revision 1.1 conflicts with earlier text, the amendment decision takes precedence. Approved aggregate boundaries are preserved, and no independently authoritative derived total is introduced.
+
 ### 1.1 Approval history
 
 | Item | Subject | Discussion status |
@@ -31,6 +33,7 @@ The approved HLD and functional requirements remain controlling. If a conflict i
 | DESIGN-002-E | Supporting contracts and invariants | Approved |
 | DESIGN-002-AMD-001 | CR-001 through CR-008 | Approved |
 | DESIGN-002-APR-001 | Final closure record | Draft; final approval not yet recorded |
+| AMD-P1-BLOCKERS-001 | PREC-001–010, EVT-001–008, LIA-001–007 (revision 1.1) | Incorporated in text; integrated DDL verification pending |
 
 ## 2. DESIGN-002-A: Financial value objects
 
@@ -57,7 +60,7 @@ The approved HLD and functional requirements remain controlling. If a conflict i
 - Reject negative amounts, fractional cents, unsupported currency, and overflow; never silently round at construction.
 - Add and compare only like currencies. Subtraction is valid only if the result is nonnegative.
 - Equality includes amount and currency. Never use binary floating point for money.
-- General-purpose multiplication and division are deferred until investment arithmetic contracts are specified.
+- General-purpose multiplication and division remain deferred; the only bounded investment valuation formulas are in Section 2.5 (PREC-007, PREC-008).
 
 ### 2.3 AccountBalance
 
@@ -77,12 +80,36 @@ The approved HLD and functional requirements remain controlling. If a conflict i
 
 - Money must fit the **nonnegative** range of a signed 64-bit integer number of cents: `0` through `9,223,372,036,854,775,807` cents.
 - AccountBalance must fit the full signed 64-bit cent range: `-9,223,372,036,854,775,808` through `9,223,372,036,854,775,807` cents.
-- Intermediate arithmetic may use decimal precision; final domain values must fit their permitted ranges.
+- Intermediate arithmetic may use decimal precision; final domain values must fit their permitted ranges (see also PREC-004 and PREC-006 in Section 2.5).
 - Overflow is an explicit failure, never clamped or truncated.
 - Infrastructure converts monetary values to/from exact integer cents and preserves currency identity. Domain value objects contain no SQLite-specific operations.
 - Calculated balances are not independently authoritative persisted totals.
 
 **Verification:** zero, positive/negative boundaries, fractional cents, currency mismatch, arithmetic overflow, equality, exact round-trip conversion.
+
+### 2.5 Investment quantities, prices, and valuation arithmetic (PREC-001–010)
+
+**Value objects**
+
+- **SecurityQuantity (PREC-001):** nonnegative decimal with at most 8 fractional digits. Zero is a valid value object; individual investment activity validation may require a positive quantity (DESIGN-005).
+- **UnitPrice (PREC-002):** nonnegative decimal with at most 8 fractional digits.
+- Values with more than 8 fractional digits are rejected, never rounded at construction.
+- **Persistence (PREC-003):** both persist as canonical decimal TEXT, never SQLite REAL. Canonical form is ASCII base-10 with no exponent, grouping, or leading plus, no redundant zeros, and zero written as `0`. Parsing and canonical validation occur at domain and mapping boundaries; STRICT TEXT alone does not enforce canonical decimals.
+
+**Arithmetic and rounding**
+
+- **Precision (PREC-004):** full available decimal precision is preserved through intermediate calculations; operands are never rounded to cents.
+- **PerUnit (PREC-007):** value is `Q × P`.
+- **PercentOfFaceValue (PREC-008):** value is `(Q × F × P) / 100`, where F is the exact positive face-value denomination in currency units per quantity unit.
+- **Holding rounding (PREC-005):** each final holding monetary value is rounded to two decimals using `MidpointRounding.AwayFromZero`. Only the final holding value is rounded.
+- **Overflow and precision (PREC-006):** intermediate overflow, loss of precision that could change cent rounding, and final values outside the Money range in Section 2.4 are explicit failures. No silent truncation, clamping, or floating-point fallback.
+- **Account aggregation (PREC-009):** investment account value sums individually rounded holding Money values, then adds eligible nonoverlapping uninvested cash (Section 5.6). An aggregate of unrounded holdings is never separately rounded.
+
+**Face-value denomination (PREC-010):** a PercentOfFaceValue security requires a positive `FaceValueDenomination` (Money, same currency as the security). A PerUnit security has no face-value denomination. A premium quote above 100 is valid.
+
+**Examples:** Q = 10 Treasury units, F = $1,000, P = 98.50 gives $9,850.00. Q = 3, PerUnit P = $10.005 gives $30.015, rounded to $30.02.
+
+Valuation effective-date selection follows FIN-002; missing or stale values are never fabricated.
 
 ## 3. DESIGN-002-B: Identities and foundational accounts
 
@@ -153,7 +180,7 @@ The approved HLD and functional requirements remain controlling. If a conflict i
 
 `FinancialEventStatus`: Active, Pending, Voided.
 
-Every new AccountTransaction and InvestmentActivity belongs to exactly one event. Pending events may contain financially effective active transactions. Event status alone does not determine financial inclusion. Related records are validated across aggregates, with optimistic concurrency and atomic persistence.
+Every new AccountTransaction and InvestmentActivity belongs to exactly one event. Pending events may contain financially effective active transactions only under the Pending exceptions in Section 4.7 (EVT-004). Event status alone does not determine financial inclusion, and a Voided event cannot silently hide still-active member movements (EVT-005). Related records are validated across aggregates, with optimistic concurrency and atomic persistence.
 
 ### 4.2 AccountTransaction
 
@@ -178,6 +205,7 @@ Every new AccountTransaction and InvestmentActivity belongs to exactly one event
 `TransactionKind`: Income, Expense, Transfer, InvestmentPurchase, InvestmentSale, InvestmentIncome, Adjustment, Composite.
 
 - A transaction owns **at least one** component, and its Amount equals the exact sum of component amounts and currencies.
+- Each transaction has exactly one AccountId and one FinancialEventId (EVT-001). Each is validated locally for nonnegative Money, explicit movement direction, exact component sum, compatible currency, lifecycle, and category or Uncategorized handling (EVT-002).
 - TransactionDate determines budget period; PostingDate is separately retained when available.
 - ReferenceNumber is optional text, preserves leading zeros, and is not unique; imported originals remain in provenance.
 - Voided records do not contribute to active calculations, but remain auditable. Corrections preserve identity and produce immutable before/after history.
@@ -211,7 +239,7 @@ Every new AccountTransaction and InvestmentActivity belongs to exactly one event
 
 Income/Expense require a compatible category or explicit Uncategorized treatment. Transfer, liability, escrow, and investment principal context is validated across aggregates.
 
-**CR-002:** `RelatedAccountId` is **not** part of the component contract. Cross-aggregate associations are expressed through FinancialEvent membership and explicit relationship records/contracts defined later. FinancialComponent remains an owned child, not an independent aggregate.
+**CR-002:** `RelatedAccountId` is **not** part of the component contract. Cross-aggregate associations are expressed through FinancialEvent membership and explicit relationship records defined in Section 4.8 for liability and escrow (EVT-007, LIA-001–007). FinancialComponent remains an owned child, not an independent aggregate.
 
 ### 4.4 Compatibility and Composite
 
@@ -231,7 +259,7 @@ Income/Expense require a compatible category or explicit Uncategorized treatment
 
 **Credit card payment (CR-003):** Checking transaction **decreases** $750 with Transfer/Decrease; card liability transaction **decreases** $750 with Transfer/Increase. Both share one event. Neither is an expense; original card purchases remain the expense source.
 
-**Mortgage payment:** A $1,600 checking movement may classify $800 LiabilityPrincipal/Decrease, $600 Expense/Increase, and $200 Escrow/Increase. Associated liability/escrow records must not duplicate effects.
+**Mortgage payment:** A $1,600 checking Decrease may classify $800 LiabilityPrincipal/Decrease, $600 Expense/Increase, and $200 Escrow/Increase; the cash-side components sum to the withdrawal. With a tracked escrow account, the liability and escrow account movements are separate authoritative effects linked by association, and are not added to the component sum (LIA-005, LIA-006; Section 4.8).
 
 **Investment sale and fee:** $1,000 gross cash increase and $5 fee decrease are separate AccountTransactions sharing an event; the $995 net display is calculated, not authoritative.
 
@@ -245,6 +273,46 @@ Income/Expense require a compatible category or explicit Uncategorized treatment
 - Reconciled changes require impact evaluation, acknowledgment, and reopening/invalidation where necessary.
 - User acknowledgment and final execution are separate; final execution reloads and revalidates.
 - Related changes and audit records commit atomically. Stale revisions are rejected.
+
+### 4.7 Event membership and subtype validation (EVT-001–008)
+
+- **Coordination only (EVT-001):** A FinancialEvent coordinates related AccountTransactions and InvestmentActivities and is not itself a monetary posting. No full double-entry ledger is introduced.
+- **Context, not uniform kind (EVT-003):** EventKind selects the allowed event context. It does not require every member transaction to share one TransactionKind; an event may contain several gross movements and distinct economic treatments.
+- **Completed events (EVT-004, EVT-008):** "Completed" means Active status. An Active event must satisfy its subtype's required membership and amount or quantity relationships. A Pending event may contain active financially effective records only where the approved workflow explicitly allows an unresolved counterpart, and no entries are fabricated. If a required relationship is absent, completion is rejected or the event remains explicitly Pending; principal, transfer, or investment records are never silently reclassified as ordinary expense.
+- **Moving records (EVT-005):** Moving a record between events validates both the old and new event contexts. A Voided event cannot silently hide still-active member movements; coordinated void or reversal is required.
+- **Atomic changes (EVT-006):** Corrections, membership changes, and audit revisions commit atomically under the DESIGN-004 Unit of Work. Expected revisions are checked after user acknowledgment and immediately before writes.
+- **Validation sequence:** load the event and affected roots; validate local invariants; classify the event subtype; validate required membership and associations; calculate account-specific and economic effects independently; check historical and reconciliation impact; revalidate revisions; write atomically. Domain validators receive explicit data and never query SQLite.
+
+**Required membership by event subtype:**
+
+| EventKind | Valid initial event shape | Required validation | Pending exception |
+|---|---|---|---|
+| Ordinary | Ordinary Income/Expense/Adjustment AccountTransaction(s) | Each transaction's kind/components compatible; splits of one Expense remain Expense | No general pending exception |
+| Transfer | Two linked internal account movements | Distinct existing accounts, equal magnitude, source Decrease/Transfer-Decrease, destination Increase/Transfer-Increase, no budget impact | Imported unmatched side may remain Pending |
+| LiabilityPayment | Cash movement plus linked liability movement or documented nonduplicating principal/escrow association | Correct liability balance type, principal/interest/escrow treatment, no duplicate expense/principal | Unresolved imported counterpart requires review; not completed |
+| Investment | Activity plus required cash/principal movement(s), or valid noncash activity | Purchase/sale quantity/cash consistency; reinvestment income and acquisition without duplicate cash; in-kind transfer conserves quantity | Unmatched imported investment/transfer side requires explicit review |
+| Adjustment | Documented financial correction/adjustment | Purpose, direction, associated records and audit; no automatic plug to reconcile | No automatic balancing adjustment |
+
+### 4.8 Liability and escrow associations (LIA-001–007)
+
+**Authority**
+
+- **LIA-001:** Conventional credit cards, mortgages, and loans remain liability-type Accounts. There is no separate Liability aggregate.
+- **LIA-002:** Principal owed is authoritative from the liability account's opening balance and active AccountTransactions. A LiabilityPrincipal component on a payment's cash-side transaction is an economic classification, not an additional liability posting. It is associated with the actual liability movement when that movement is tracked.
+- **LIA-003:** In the initial release, escrow is an eligible asset-type Account when its balance is tracked. Its opening balance and active movements are authoritative. No separate escrow-position value may count the same funds. An escrow contribution is not automatically an expense.
+
+**Association records**
+
+- **LIA-004:** A liability association and an escrow association each identify the event, the affected liability or escrow account, the cash-side component, the linked AccountTransaction, and a role (PrincipalIncrease or PrincipalReduction; EscrowIncrease or EscrowDecrease). They contain **no** independently authoritative monetary balance and are not new financial postings. Their SQL structure belongs to DESIGN-003.
+- **Cross-row obligations:** the referenced component and transaction belong to the same event; the liability account is a Liability and the escrow account is an Asset; the linked transaction's AccountId matches the association account; amounts and directions correspond; and one economic effect is never represented twice.
+
+**Amounts**
+
+- **LIA-005:** A completed payment with a principal component requires a corresponding liability-account decrease of the same principal magnitude. An escrow contribution with a tracked escrow account requires a corresponding escrow-account increase of the same magnitude. A separate interest Expense component contributes to spending exactly once.
+- **LIA-006:** A payment event may combine principal, interest, and escrow. The cash-side components sum to the cash withdrawal. Related liability and escrow account movements are separate authoritative account effects and do **not** add to the cash transaction's component sum.
+- **LIA-007:** If the institution does not expose an escrow balance, the user may defer escrow-account tracking. The event cannot claim a verified tracked escrow asset without its account movement. A simplified external escrow treatment requires separate approval; no balance is invented.
+
+**Example (tracked escrow):** a $1,600 checking Decrease has components LiabilityPrincipal/Decrease $800, Expense/Increase $600 (interest), and Escrow/Increase $200. The event also contains a mortgage liability AccountTransaction Decrease $800 and an escrow asset AccountTransaction Increase $200, each with its own valid components. Checking decreases $1,600, the liability decreases $800, and escrow increases $200, so consolidated net worth decreases **$600**, matching the interest expense, assuming no other effects.
 
 ## 5. DESIGN-002-D: Supporting financial entities
 
@@ -272,7 +340,7 @@ Income/Expense require a compatible category or explicit Uncategorized treatment
 
 ### 5.3 Securities and holdings
 
-`Security`: SecurityId, Name, optional Symbol, SecurityType, PriceConvention, CurrencyCode, Revision.
+`Security`: SecurityId, Name, optional Symbol, SecurityType, PriceConvention, CurrencyCode, conditional FaceValueDenomination (Money; required for PercentOfFaceValue, absent for PerUnit; Section 2.5), Revision.
 
 Proposed SecurityType: Stock, ETF, MutualFund, Bond, Treasury, MoneyMarketFund, Other.
 
@@ -287,18 +355,18 @@ Approved PriceConvention: PerUnit or PercentOfFaceValue.
 
 ### 5.4 Investment activity and security valuation
 
-`InvestmentActivity`: InvestmentActivityId, InvestmentHoldingId, FinancialEventId, ActivityDate, InvestmentActivityKind, SecurityQuantity, explicit QuantityDirection, Revision.
+`InvestmentActivity`: InvestmentActivityId, InvestmentHoldingId, FinancialEventId, ActivityDate, InvestmentActivityKind, SecurityQuantity (PREC-001; Section 2.5), explicit QuantityDirection, Revision.
 
 Activity kinds: Purchase, Sale, Reinvestment, TransferIn, TransferOut, QuantityAdjustment.
 
-- Activity quantities are nonnegative; derived holding quantity cannot be negative.
+- Activity quantities are nonnegative; derived holding quantity cannot be negative. Quantity precision follows PREC-001 (Section 2.5).
 - Purchase/sale cash and quantity changes are atomic. Reinvestment recognizes income and acquisition without duplicate cash. In-kind transfers preserve consolidated quantity.
 
-`SecurityValuation`: stable identity, SecurityId, EffectiveDate, UnitPrice, Source, RecordedAt.
+`SecurityValuation`: stable identity, SecurityId, EffectiveDate, UnitPrice (PREC-002; Section 2.5), Source, RecordedAt.
 
 - Preserve history; as-of reports use latest valuation effective on or before report date.
 - Future values cannot be used earlier. Missing valuations mark reports incomplete; stale valuations are flagged.
-- PriceConvention determines valuation arithmetic. Valuation effective date differs from recording timestamp.
+- PriceConvention determines valuation arithmetic (PREC-007, PREC-008). Valuation effective date differs from recording timestamp.
 
 ### 5.5 Physical assets and valuations
 
@@ -365,12 +433,14 @@ Aggregate references use stable IDs. Cross-aggregate validators receive explicit
 | Holding quantity | Active InvestmentActivities |
 | Security price | Applicable SecurityValuation |
 | Physical asset value | Applicable PhysicalAssetValuation |
-| Investment account value | Nonoverlapping holdings + cash |
+| Investment account value | Individually rounded holding values (PREC-005) + eligible nonoverlapping uninvested cash (PREC-009) |
+| Liability principal owed | Liability account opening balance + active AccountTransactions (LIA-002) |
+| Tracked escrow balance | Escrow asset account opening balance + active AccountTransactions (LIA-003) |
 | Net worth | Eligible asset values − liability values |
 | Reconciliation verification | Completed session history |
 | Bucket assignment | Holding or eligible account-balance assignment |
 
-No derived total is an independently authoritative competing record. FinancialEvent, components, valuations, and bucket assignments must not create duplicate account movements or values.
+No derived total is an independently authoritative competing record. FinancialEvent, components, valuations, association records (Section 4.8), and bucket assignments must not create duplicate account movements or values.
 
 ### 6.3 Mandatory invariants
 
@@ -378,9 +448,9 @@ No derived total is an independently authoritative competing record. FinancialEv
 2. Budget actuals use active Income/Expense components and component directions; Uncategorized remains visible.
 3. Internal transfers have consistent linked movements, no ordinary budget effect, and no consolidated net-worth effect by themselves.
 4. Credit card payments reduce liability and cash without re-expensing purchases.
-5. Liability principal, escrow, and investment principal are not automatically ordinary expenses.
+5. Liability principal, escrow, and investment principal are not automatically ordinary expenses. Liability and escrow associations do not duplicate balances (LIA-004–006).
 6. Investment purchases/sales coordinate cash and quantity; reinvestments and in-kind transfers avoid duplicated effects.
-7. Holdings and sweep positions never overlap with separate cash representations.
+7. Holdings and sweep positions never overlap with separate cash representations; investment account value sums individually rounded holdings and nonoverlapping cash (PREC-009).
 8. As-of reports use eligible historical valuations and identify incomplete or stale data.
 9. Jointly owned accounts count once in consolidated household reports.
 10. Category moves, budget revisions, ownership/institution changes, corrections, and reconciliations preserve history.
@@ -389,10 +459,10 @@ No derived total is an independently authoritative competing record. FinancialEv
 
 ### 6.4 Validation and persistence responsibilities
 
-- **Entities/value objects:** Local invariants, identity, currency, precision, component sums, budget allocation totals.
+- **Entities/value objects:** Local invariants, identity, currency, precision, component sums, budget allocation totals, investment quantity and price precision, and valuation rounding (Section 2.5).
 - **Focused domain validators:** Category cycles; kind/context compatibility; transfer, liability, escrow, investment, sweep, and reconciliation consistency.
 - **Application workflows:** Use-case coordination, impact evaluation, acknowledgment, reload/revalidation, and explicit outcomes.
-- **Infrastructure:** Parameterized SQLite persistence, Unit of Work, optimistic concurrency, immutable audit storage, migrations, and atomic commit/rollback.
+- **Infrastructure:** Parameterized SQLite persistence, canonical decimal TEXT for quantities and prices (PREC-003), Unit of Work, optimistic concurrency, immutable audit storage, migrations, and atomic commit/rollback.
 - **WPF:** Interaction, status, feedback, and display only.
 
 A correction result distinguishes success, validation error, business conflict, concurrency conflict, required reconciliation acknowledgment, cancellation where relevant, and infrastructure failure. Never report success before commit.
@@ -444,6 +514,8 @@ The following scenarios must be traceable to later automated tests. They are not
 - Investment purchase, sale with gross fee movements, reinvestment, and pending imported transfer.
 - Invalid kind/context, inconsistent event membership, void/restore, reconciled correction, stale revision, and atomic rollback.
 - Legitimate same-day/same-amount checks with distinct reference numbers survive review.
+- Event subtype validation: completed transfer with missing or unequal counterpart rejected; Pending imported side without fabricated counterpart; Voided event cannot hide active members; moving a record validates old and new events (EVT-001–008).
+- Tracked mortgage payment ($800 principal, $600 interest, $200 escrow) changes consolidated net worth by −$600 with one $600 expense; missing or duplicate liability/escrow association rejected (LIA-001–007).
 
 ### 8.3 Supporting entities
 
@@ -453,6 +525,7 @@ The following scenarios must be traceable to later automated tests. They are not
 - Different bucket assignments for the same security in different accounts; sweep cash counted once.
 - Precious-metal quantity × price; historical home valuation; missing valuation completeness.
 - Reconciliation zero/nonzero difference, gross statement matching, immutable snapshot and reopening.
+- Investment precision: 8 fractional digits accepted and 9 rejected; canonical TEXT round-trip; PerUnit 3 × $10.005 rounds to $30.02; Treasury 10 × $1,000 face × 98.50 = $9,850.00; overflow fails with no floating-point fallback; holdings rounded individually before summation (PREC-001–010).
 
 ### 8.4 Cross-domain integrity
 
@@ -465,9 +538,9 @@ The following scenarios must be traceable to later automated tests. They are not
 
 | Assignment | Remaining responsibility |
 |---|---|
-| DESIGN-003 | Final SQLite DDL, table relationships, constraints, keys, indexes, migration design |
+| DESIGN-003 | Final SQLite DDL, table relationships, constraints, keys, indexes, migration design, including face-value denomination and liability/escrow association structures (PREC-010, LIA-004) |
 | DESIGN-004 | Repository interfaces, Unit of Work contracts, transaction ownership |
-| DESIGN-005 | Exact cross-aggregate validation algorithms and association structures, including sweep/liability/escrow |
+| DESIGN-005 | Exact cross-aggregate validation algorithms, event subtype matrix validation (EVT-001–008), liability/escrow association validators (LIA-004–007), and sweep consistency |
 | DESIGN-006 | Statement matching and downstream reconciliation invalidation |
 | DESIGN-007 | Import batch/provenance schema, duplicate criteria, reference-number matching |
 
@@ -485,6 +558,7 @@ Exact algorithms and persistence mechanisms are not invented by this document. A
 | Aggregate authority and validation boundaries documented | Complete at contract level |
 | DESIGN-003 prerequisites and deferrals identified | Complete at contract level |
 | Authoritative repository copy committed | Not verified |
+| AMD-P1-BLOCKERS-001 integration (PREC-001–010, EVT-001–008, LIA-001–007) | Incorporated in revision 1.1; integrated DDL verification pending |
 | Final DESIGN-002 closure approved | Pending |
 | Financial-domain coding authorized | No |
 
