@@ -1,4 +1,5 @@
 using System.Windows;
+using FinancialTracker.Wpf.Presentation.Theming;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FinancialTracker.Wpf;
@@ -24,6 +25,7 @@ public partial class App : Application
             services.AddFinancialTrackerWpf();
 
             serviceProvider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+            _ = serviceProvider.GetRequiredService<IThemeService>();
             MainWindow = serviceProvider.GetRequiredService<MainWindow>();
             MainWindow.Show();
         }

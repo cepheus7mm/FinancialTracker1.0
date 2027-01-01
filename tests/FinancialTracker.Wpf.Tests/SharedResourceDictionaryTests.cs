@@ -17,14 +17,12 @@ public sealed class SharedResourceDictionaryTests
     [TestMethod]
     public void DesignTokensDictionaryLoads()
     {
-        var dictionary = LoadDictionary("DesignTokens.xaml");
+        var dictionary = LoadDictionary("Styles", "DesignTokens.xaml");
 
-        Assert.IsNotNull(dictionary["SurfaceBrush"]);
-        Assert.IsNotNull(dictionary["PrimaryTextBrush"]);
-        Assert.IsNotNull(dictionary["AccentBrush"]);
-        Assert.IsNotNull(dictionary["BorderBrush"]);
         Assert.IsNotNull(dictionary["FontSizeHeading"]);
         Assert.IsNotNull(dictionary["StandardFontFamily"]);
+        Assert.IsNotNull(dictionary["ControlCornerRadius"]);
+        Assert.IsNotNull(dictionary["SpacingMedium"]);
     }
 
     /// <summary>
@@ -33,7 +31,7 @@ public sealed class SharedResourceDictionaryTests
     [TestMethod]
     public void ControlStylesDictionaryLoads()
     {
-        var dictionary = LoadDictionary("ControlStyles.xaml");
+        var dictionary = LoadDictionary("Styles", "ControlStyles.xaml");
 
         Assert.IsTrue(dictionary.Contains(typeof(Button)));
         Assert.IsTrue(dictionary.Contains(typeof(TextBox)));
@@ -51,8 +49,9 @@ public sealed class SharedResourceDictionaryTests
     public void NamedControlStylesAreAvailableThroughMergedDictionaries()
     {
         var resources = new ResourceDictionary();
-        resources.MergedDictionaries.Add(LoadDictionary("DesignTokens.xaml"));
-        resources.MergedDictionaries.Add(LoadDictionary("ControlStyles.xaml"));
+        resources.MergedDictionaries.Add(LoadDictionary("Styles", "DesignTokens.xaml"));
+        resources.MergedDictionaries.Add(LoadDictionary("Themes", "Light.xaml"));
+        resources.MergedDictionaries.Add(LoadDictionary("Styles", "ControlStyles.xaml"));
 
         Assert.IsNotNull(resources[typeof(Button)]);
         Assert.IsNotNull(resources[typeof(TextBox)]);
@@ -62,12 +61,41 @@ public sealed class SharedResourceDictionaryTests
         Assert.IsNotNull(resources["HeadingTextStyle"]);
     }
 
-    private static ResourceDictionary LoadDictionary(string fileName)
+    /// <summary>
+    /// Loads both theme dictionaries and verifies that their semantic theme keys match.
+    /// </summary>
+    [TestMethod]
+    public void LightAndDarkThemeKeysHaveParity()
+    {
+        var light = LoadDictionary("Themes", "Light.xaml");
+        var dark = LoadDictionary("Themes", "Dark.xaml");
+        var expectedKeys = new[]
+        {
+            "SurfaceBrush",
+            "PrimaryTextBrush",
+            "SecondaryTextBrush",
+            "AccentBrush",
+            "AccentHoverBrush",
+            "AccentPressedBrush",
+            "BorderBrush",
+            "FocusBrush",
+            "DisabledBackgroundBrush",
+            "DisabledTextBrush"
+        };
+
+        foreach (var key in expectedKeys)
+        {
+            Assert.IsNotNull(light[key], $"Light theme is missing {key}.");
+            Assert.IsNotNull(dark[key], $"Dark theme is missing {key}.");
+        }
+    }
+
+    private static ResourceDictionary LoadDictionary(string resourceFolder, string fileName)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null)
         {
-            var candidate = Path.Combine(directory.FullName, "src", "FinancialTracker.Wpf", "Resources", "Styles", fileName);
+            var candidate = Path.Combine(directory.FullName, "src", "FinancialTracker.Wpf", "Resources", resourceFolder, fileName);
             if (File.Exists(candidate))
             {
                 using var stream = File.OpenRead(candidate);
