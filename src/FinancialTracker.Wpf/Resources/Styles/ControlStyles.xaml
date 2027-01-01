@@ -3,7 +3,7 @@
   <Style TargetType="Button">
     <Setter Property="FontFamily" Value="{DynamicResource StandardFontFamily}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSizeStandard}" />
-    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
     <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="{DynamicResource ControlBorderThickness}" />

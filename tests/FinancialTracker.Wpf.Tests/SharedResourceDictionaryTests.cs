@@ -77,6 +77,7 @@ public sealed class SharedResourceDictionaryTests
             "AccentBrush",
             "AccentHoverBrush",
             "AccentPressedBrush",
+            "AccentTextBrush",
             "BorderBrush",
             "FocusBrush",
             "DisabledBackgroundBrush",

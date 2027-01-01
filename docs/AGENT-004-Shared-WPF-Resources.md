@@ -11,7 +11,7 @@ Later dictionaries may reference keys from earlier dictionaries. Future theme di
 
 ## Resource Keys
 
-Brush keys use semantic names: `SurfaceBrush`, `PrimaryTextBrush`, `SecondaryTextBrush`, `AccentBrush`, `AccentHoverBrush`, `AccentPressedBrush`, `BorderBrush`, `FocusBrush`, `DisabledBackgroundBrush`, and `DisabledTextBrush`.
+Brush keys use semantic names: `SurfaceBrush`, `PrimaryTextBrush`, `SecondaryTextBrush`, `AccentBrush`, `AccentHoverBrush`, `AccentPressedBrush`, `AccentTextBrush`, `BorderBrush`, `FocusBrush`, `DisabledBackgroundBrush`, and `DisabledTextBrush`.
 
 Spacing keys use `SpacingSmall`, `SpacingMedium`, and `SpacingLarge`. Font keys use `StandardFontFamily`, `FontSizeSmall`, `FontSizeStandard`, and `FontSizeHeading`. Control tokens use `ControlCornerRadius`, `ControlBorderThickness`, and `ControlPadding`.
 

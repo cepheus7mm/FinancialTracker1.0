@@ -4,7 +4,7 @@
 
 - `Resources/Styles/DesignTokens.xaml` owns shared layout, typography, and control tokens.
 - `Resources/Styles/ControlStyles.xaml` owns shared control styles and uses `DynamicResource` for theme-dependent values.
-- `Resources/Themes/Light.xaml` and `Resources/Themes/Dark.xaml` expose the same semantic brush keys: `SurfaceBrush`, `PrimaryTextBrush`, `SecondaryTextBrush`, `AccentBrush`, `AccentHoverBrush`, `AccentPressedBrush`, `BorderBrush`, `FocusBrush`, `DisabledBackgroundBrush`, and `DisabledTextBrush`.
+- `Resources/Themes/Light.xaml` and `Resources/Themes/Dark.xaml` expose the same semantic brush keys: `SurfaceBrush`, `PrimaryTextBrush`, `SecondaryTextBrush`, `AccentBrush`, `AccentHoverBrush`, `AccentPressedBrush`, `AccentTextBrush`, `BorderBrush`, `FocusBrush`, `DisabledBackgroundBrush`, and `DisabledTextBrush`.
 - `App.xaml` merges shared tokens, one dedicated theme dictionary, and shared control styles in that order.
 
 ## Mode Behavior
