@@ -1,4 +1,5 @@
 using System.Windows;
+using FinancialTracker.Wpf.Presentation.Settings;
 using FinancialTracker.Wpf.Presentation.Theming;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,10 +13,10 @@ public partial class App : Application
     private ServiceProvider? serviceProvider;
 
     /// <summary>
-    /// Creates the composition root and resolves the initial main window for display.
+    /// Loads persisted presentation preferences and resolves the initial main window for display.
     /// </summary>
     /// <param name="e">The startup event data.</param>
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
@@ -25,7 +26,19 @@ public partial class App : Application
             services.AddFinancialTrackerWpf();
 
             serviceProvider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
-            _ = serviceProvider.GetRequiredService<IThemeService>();
+            var settingsService = serviceProvider.GetRequiredService<IApplicationSettingsService>();
+            var loadResult = await settingsService.LoadAsync();
+            if (loadResult.Status == SettingsLoadStatus.Failed)
+            {
+                MessageBox.Show(
+                    $"Application preferences could not be loaded. Safe defaults will be used.{Environment.NewLine}{Environment.NewLine}{loadResult.Error}",
+                    "Settings Warning",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+
+            var themeService = serviceProvider.GetRequiredService<IThemeService>();
+            themeService.ChangeMode(loadResult.Settings.AppearanceMode);
             MainWindow = serviceProvider.GetRequiredService<MainWindow>();
             MainWindow.Show();
         }

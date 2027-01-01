@@ -1,3 +1,4 @@
+using FinancialTracker.Wpf.Presentation.Settings;
 using FinancialTracker.Wpf.Presentation.Theming;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -21,6 +22,7 @@ public static class WpfServiceCollectionExtensions
         services.AddSingleton<IWindowsThemePreference, WindowsThemePreference>();
         services.AddSingleton<IThemeResourceApplier, WpfThemeResourceApplier>();
         services.AddSingleton<IThemeService, ThemeService>();
+        services.AddSingleton<IApplicationSettingsService, ApplicationSettingsService>();
         return services;
     }
 }
