@@ -43,11 +43,13 @@ Preserve four production projects (`Domain`, `Application`, `Infrastructure`, `W
 | DESIGN-004 | Repository contracts | Persistence interfaces and transaction boundaries |
 | DESIGN-005 | Financial-event validation | Cross-aggregate validation rules |
 | DESIGN-006 | Reconciliation algorithms | Statement matching and downstream invalidation |
-| DESIGN-007 | Import matching | Duplicate detection and reference-number rules |
+| DESIGN-007 | CSV Import Mapping, Interpretation, and Duplicate Detection | Versioned import profiles, batch provenance, interpretation, preview, duplicate review, and selective commit specifications (AMD-P1-BLOCKERS-001, IMP-001–008) |
 
 These are **design assignments, not coding assignments**. They may produce specifications, interfaces for review, and SQL design, but shall not implement financial functionality.
 
 **Gate 1: Detailed Design Approved.** Entity responsibilities, aggregate boundaries, invariants, persistence relationships, transaction boundaries, and FRD verification mappings are documented; no unresolved design issue blocks foundational implementation.
+
+**Gate 1 status:** Open. AMD-P1-BLOCKERS-001 resolutions are approved and incorporated into DESIGN-002 through DESIGN-007 by revision; integrated DESIGN-003 DDL verification against SQLite and the remaining Phase 1 findings must be completed before Gate 1 closes. Approval of this amendment does not authorize financial-domain coding.
 
 ## 4. Phase 2: Presentation Foundation
 

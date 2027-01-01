@@ -728,6 +728,89 @@ requiring an application restart.
 
 **Current state:** Foundational conceptual decisions established and initial FIN-001 through FIN-006 review findings resolved. Documentation corrections incorporated. **Scenario-based validation remains before final conceptual design approval and detailed design.**
 
+## 8. CSV Import Column Mapping and Financial Interpretation
+
+**Status:** Approved by project owner, January 1, 2027  
+**Applies to:** CD-004, CD-010, CD-016, FIN-005, FRD-IMP-001–006, and DESIGN-007.  
+**Purpose:** Support configurable institution-specific CSV layouts while preserving the financial meaning and provenance of imported transactions.
+
+### 8.1 Functional requirements
+
+| ID | Requirement |
+|---|---|
+| **FRD-IMP-007** | Users shall be able to map CSV source columns to supported transaction properties before import, including the fields needed to create a valid AccountTransaction. |
+| **FRD-IMP-008** | The application shall support varying CSV column names, positions, and arrangements, without requiring institutions to use a predefined format. |
+| **FRD-IMP-009** | The mapping interface shall support transaction date, optional posting date, description, amount, and optional reference/check number, where supplied by the source. |
+| **FRD-IMP-010** | The application shall support both signed-amount columns and separate debit/credit (withdrawal/deposit) amount columns. |
+| **FRD-IMP-011** | Users shall be able to configure how source amount signs, debit/credit columns, or source direction indicators map to AccountMovementDirection (Increase/Decrease). The meaning shall be explicit for the target account. |
+| **FRD-IMP-012** | Users shall be able to map source transaction-type values, such as Deposit, Withdrawal, Debit, and Credit, to account movement direction. These values shall not automatically establish Income or Expense classification. |
+| **FRD-IMP-013** | Before committing imported transactions, the application shall preview normalized values, interpreted movement directions, proposed financial classifications, and any unresolved or invalid fields. |
+| **FRD-IMP-014** | Users shall be able to save, name, select, modify, and reuse import mapping profiles for recurring CSV formats. Profiles shall remain distinct from individual transaction records and preserve the meaning of their mappings. |
+| **FRD-IMP-015** | Invalid, contradictory, incomplete, or ambiguous mappings shall be identified before commit. Records lacking required information shall not be silently accepted, reclassified, or discarded. |
+
+### 8.2 Financial interpretation rules
+
+1. **Column mapping is not financial classification.** Mapping establishes the normalized source values used to construct a transaction candidate. AccountMovementDirection expresses whether the account balance increases or decreases; it does not by itself establish Income, Expense, Transfer, Investment activity, Adjustment, or other economic treatment.
+2. A deposit or credit into an account may be income, an internal transfer, a refund, a liability adjustment, or another treatment. A withdrawal or debit may be an expense, transfer, investment purchase, liability principal payment, or other treatment. **Do not infer Income from Increase or Expense from Decrease alone.**
+3. Source transaction-type fields may supply classification suggestions only where a saved, explicit mapping rule is applicable and unambiguous. Otherwise the candidate shall remain unclassified or require user review before it can become a valid AccountTransaction.
+4. Any created AccountTransaction must have valid FinancialComponents whose amounts sum exactly to the transaction amount. Import and manual entry shall follow the same domain rules.
+5. The target AccountId is selected or established in the import workflow, not inferred solely from a CSV column name. The target account's currency and classification rules apply.
+6. TransactionDate controls budget reporting; PostingDate is preserved when provided. If only one source date exists, use it initially as TransactionDate and retain the source provenance for later correction.
+7. Reference/check numbers remain optional TEXT, preserve leading zeros, and are not globally unique. Original source values shall be retained independently of later user edits.
+8. Imported candidates that might be transfers or credit-card payments shall be resolved through linked-event validation. No unmatched counterpart shall be fabricated solely from a mapping rule.
+9. Source records and mapping/profile identity used for normalization shall remain traceable to the accepted transaction, including the original raw values where practical.
+10. A profile can prepopulate mappings and suggestions, but the user retains the ability to review and correct the interpretation before committing.
+
+### 8.3 Import workflow requirements
+
+The user-facing workflow shall:
+
+1. Select a destination financial account and CSV file.
+2. Select an existing mapping profile or create/edit a mapping for the file's columns and value conventions.
+3. Parse and normalize source rows without creating financial transactions.
+4. Validate required fields, amount/direction interpretation, dates, and optional reference numbers.
+5. Apply explicit financial classification suggestions where supported, then identify records needing categorization, transfer review, or correction.
+6. Preview candidate transactions, including source-to-destination mappings, interpreted directions, classifications, and errors/warnings.
+7. Run potential-duplicate analysis and present ambiguous matches for user review without silently rejecting legitimate transactions.
+8. Permit selective acceptance of valid records while leaving unresolved records for review. Each accepted financial event shall commit atomically with its provenance.
+9. Preserve source values and mapping identity independently from editable transaction fields.
+
+**Boundary:** These are functional requirements. Exact CSV parsing, profile persistence schema, automatic suggestion criteria, duplicate scoring, and commit algorithms belong to DESIGN-007 and its dependent detailed designs.
+
+### 8.4 Acceptance scenarios
+
+**IMP-MAP-01: Signed amount**  
+Given a CSV row `Date,Description,Amount,Check Number` with `12/15/2026,Electric Company,-150.00,001025`, when the signed-amount mapping defines negative as account Decrease, then the preview shall show TransactionDate December 15, 2026, Amount $150.00, AccountMovementDirection Decrease, and ReferenceNumber `001025`. It shall not classify the row as Expense solely because the amount is negative.
+
+**IMP-MAP-02: Separate debit/credit columns**  
+Given `Posted,Payee,Debit,Credit,Reference` and a row with Debit `150.00`, Credit empty, when the mapping defines Debit as account Decrease, then the normalized candidate shall show a $150.00 decrease and preserve the supplied posting date. If a transaction date is not separately supplied, the single available date may initially be used as TransactionDate with source provenance retained.
+
+**IMP-MAP-03: Source type indicator**  
+Given `Transaction Date,Details,Value,Type` and a row with `150.00,Withdrawal`, when the profile maps Withdrawal to account Decrease, then the candidate shall show a decrease without assuming ordinary Expense classification.
+
+**IMP-MAP-04: Transfer deposit**  
+Given a $500 checking deposit, when the source indicates an Increase but does not establish financial purpose, then the application shall not automatically recognize $500 income. The record shall require classification or linked-transfer resolution.
+
+**IMP-MAP-05: Saved profile**  
+Given a previously saved institution-specific mapping profile, when another CSV with that format is imported, then the profile shall populate the mappings and conventions, and the user shall still be able to inspect and change them before commit.
+
+**IMP-MAP-06: Ambiguous columns**  
+Given a CSV containing two possible amount columns without an unambiguous configured interpretation, when normalization runs, then the row shall be flagged for review and shall not be silently committed.
+
+**IMP-MAP-07: Legitimate duplicate-looking checks**  
+Given two same-day, same-amount checks with distinct reference numbers, when the import is reviewed, then both shall remain available for acceptance and neither shall be silently rejected as a duplicate.
+
+**IMP-MAP-08: Source preservation**  
+Given an imported reference `001025` that is later edited to display `1025`, when the transaction is reviewed or the file is reimported, then the original imported reference shall remain available in provenance and shall not silently overwrite the correction.
+
+### 8.5 Detailed-design traceability
+
+- **DESIGN-007:** Expand the subject from *Import Matching* to **CSV Import Mapping, Interpretation, and Duplicate Detection**. Specify profile model and persistence, parsing/normalization, column and value mapping, direction interpretation, classification suggestions, preview, duplicate matching, review and selective commit.
+- **DESIGN-003:** Amend import provenance schema as necessary to persist mapping profile identity, profile definitions and the mapping version used by an import batch. Do not silently modify an approved schema.
+- **DESIGN-004:** Provide focused import-profile/provenance persistence contracts only when required by approved workflows.
+- **DESIGN-005:** Continue using the same financial-event and component validation for accepted imported transactions as for manual transactions.
+- **IMP-001:** Update the DESIGN-007 subject and acceptance criteria. Existing AGENT-040–043 import assignments may be refined after DESIGN-007 approval.
+
 ---
 
 *Financial Tracker 1.0: understanding our financial position through consistent, explainable financial records.*
@@ -739,3 +822,4 @@ requiring an application restart.
 |---|---|---|
 | Reference/check number amendment | Added FRD-TXN-001–005, FRD-IMP-001–006, FRD-UI-001, acceptance scenarios, and HLD traceability. Existing requirements preserved. | Approved |
 | UI Amendment 001 | Added appearance modes, theme persistence, list zoom, and Windows display scaling requirements. | Approved |
+| Import Mapping Amendment 001 | Added Section 8: FRD-IMP-007–015, financial interpretation rules, reusable mapping profiles, workflow and acceptance scenarios (IMP-MAP-01–08), and DESIGN traceability. | Approved requirements; detailed design pending |
