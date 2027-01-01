@@ -68,6 +68,36 @@
     </Style.Triggers>
   </Style>
 
+  <Style x:Key="NavigationDestinationStyle" TargetType="RadioButton">
+    <Setter Property="FontFamily" Value="{DynamicResource StandardFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeStandard}" />
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource ControlBorderThickness}" />
+    <Setter Property="Padding" Value="{DynamicResource ControlPadding}" />
+    <Setter Property="Margin" Value="{DynamicResource SpacingSmall}" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Style.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+      </Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource DisabledBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource DisabledTextBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
   <Style TargetType="DataGrid">
     <Setter Property="FontFamily" Value="{DynamicResource StandardFontFamily}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSizeStandard}" />
