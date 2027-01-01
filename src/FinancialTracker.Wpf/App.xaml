@@ -6,6 +6,7 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/Resources/Styles/DesignTokens.xaml" />
+        <ResourceDictionary Source="/Resources/Themes/Light.xaml" />
         <ResourceDictionary Source="/Resources/Styles/ControlStyles.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
