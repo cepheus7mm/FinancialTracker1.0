@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:System="clr-namespace:System;assembly=mscorlib">
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#FFF7F9FC" />
+  <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FF172033" />
+  <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF596579" />
+  <SolidColorBrush x:Key="AccentBrush" Color="#FF2563EB" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF1D4ED8" />
+  <SolidColorBrush x:Key="AccentPressedBrush" Color="#FF1E40AF" />
+  <SolidColorBrush x:Key="BorderBrush" Color="#FFBAC3D3" />
+  <SolidColorBrush x:Key="FocusBrush" Color="#FF60A5FA" />
+  <SolidColorBrush x:Key="DisabledBackgroundBrush" Color="#FFE8ECF2" />
+  <SolidColorBrush x:Key="DisabledTextBrush" Color="#FF7A8494" />
+
+  <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>
+  <Thickness x:Key="ControlBorderThickness">1</Thickness>
+  <Thickness x:Key="ControlPadding">8,4</Thickness>
+  <Thickness x:Key="SpacingSmall">4</Thickness>
+  <Thickness x:Key="SpacingMedium">8</Thickness>
+  <Thickness x:Key="SpacingLarge">16</Thickness>
+  <System:Double x:Key="FontSizeSmall">12</System:Double>
+  <System:Double x:Key="FontSizeStandard">14</System:Double>
+  <System:Double x:Key="FontSizeHeading">24</System:Double>
+  <FontFamily x:Key="StandardFontFamily">Segoe UI</FontFamily>
+</ResourceDictionary>

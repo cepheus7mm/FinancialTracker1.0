@@ -6,10 +6,10 @@
         xmlns:local="clr-namespace:FinancialTracker.Wpf"
         mc:Ignorable="d"
         Title="Financial Tracker 1.0" Height="1080" Width="1920">
-    <Grid>
-        <TextBlock Text="Financial Tracker 1.0"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   FontSize="24" />
+    <Grid Background="{DynamicResource SurfaceBrush}">
+      <TextBlock Text="Financial Tracker 1.0"
+                 Style="{DynamicResource HeadingTextStyle}"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center" />
     </Grid>
 </Window>
