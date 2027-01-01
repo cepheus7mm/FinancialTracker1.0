@@ -43,7 +43,7 @@ Preserve four production projects (`Domain`, `Application`, `Infrastructure`, `W
 | DESIGN-004 | Repository contracts | Persistence interfaces and transaction boundaries |
 | DESIGN-005 | Financial-event validation | Cross-aggregate validation rules |
 | DESIGN-006 | Reconciliation algorithms | Statement matching and downstream invalidation |
-| DESIGN-007 | Import matching | Duplicate detection and reference-number rules |
+| DESIGN-007 | Import matching | CSV Import Mapping, Interpretation, and Duplicate Detection. |
 
 These are **design assignments, not coding assignments**. They may produce specifications, interfaces for review, and SQL design, but shall not implement financial functionality.
 
